@@ -13,10 +13,12 @@ namespace JAOT {
         ByteInteger,
         ShortInteger,
         LongInteger,
+        String,
 
         KwClass,
         KwStatic,
         KwVoid,
+        KwString,
         KwChar,
         KwByte,
         KwInt,

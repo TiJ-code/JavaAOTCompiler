@@ -134,6 +134,9 @@ namespace JAOT {
                 case ExprKind::Character:
                     return TypeRef{.kind = Type::Char, .className = {}};
 
+                case ExprKind::String:
+                    return TypeRef{.kind = Type::String, .className = {}};
+
                 case ExprKind::ByteInteger:
                     return TypeRef{.kind = Type::Byte, .className = {}};
 
@@ -500,6 +503,21 @@ namespace JAOT {
                         return TypeRef{Type::Void, {}};
                     }
 
+                    if (expression.callee == "printString") {
+                        if (expression.arguments.size() != 1) {
+                            semanticError(expression.location, "printString expects one argument");
+                        }
+                        const TypeRef argumentType = checkExpression(
+                            *expression.arguments[0], scopes, initialized,
+                            methods, fields, currentClass);
+                        if (argumentType.kind != Type::String) {
+                            semanticError(expression.arguments[0]->location,
+                                "printString argument must have type String (actual: " +
+                                typeName(argumentType) + ")");
+                        }
+                        return TypeRef{Type::Void, {}};
+                    }
+
                     const MethodSignature *callee =
                         findMethod(methods, currentClass, expression);
                     if (callee == nullptr) {
@@ -613,7 +631,7 @@ namespace JAOT {
                             fields,
                             currentClass);
 
-                        if (statement.declaredType.kind == Type::Reference) {
+                        if (isReferenceType(statement.declaredType)) {
                             if (!isAssignable(
                                     initializerType,
                                     statement.declaredType)) {
@@ -732,7 +750,7 @@ namespace JAOT {
                             methods,
                             fields,
                             currentClass);
-                        if (method.returnType.kind == Type::Reference) {
+                        if (isReferenceType(method.returnType)) {
                             if (!isAssignable(returnType, method.returnType)) {
                                 semanticError(
                                     statement.expression->location,

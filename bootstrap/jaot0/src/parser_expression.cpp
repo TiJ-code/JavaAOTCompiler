@@ -351,6 +351,13 @@ namespace JAOT {
                 expression->name = identifier.text;
                 expression->location = {identifier.line, identifier.column};
             }
+        } else if (match(TokenKind::String)) {
+            const Token &token = previous();
+
+            expression = std::make_unique<Expr>();
+            expression->kind = ExprKind::String;
+            expression->stringValue = token.text;
+            expression->location = {token.line, token.column};
         } else if (match(TokenKind::LParen)) {
             expression = parseExpression();
             consume(TokenKind::RParen, "expected ')' after expression");

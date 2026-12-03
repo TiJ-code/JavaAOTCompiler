@@ -58,6 +58,8 @@ namespace JAOT {
             type.kind = Type::Long;
         } else if (match(TokenKind::KwBoolean)) {
             type.kind = Type::Boolean;
+        } else if (match(TokenKind::KwString)) {
+            type.kind = Type::String;
         } else if (check(TokenKind::KwVoid)) {
             if (!allowVoid) {
                 error("'void' is only valid as a method return type");

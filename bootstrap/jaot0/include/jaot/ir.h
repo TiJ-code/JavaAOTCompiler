@@ -14,6 +14,7 @@ namespace JAOT::IR {
 
     enum class ExprKind {
         Character,
+        String,
         Integer,
         ByteInteger,
         ShortInteger,
@@ -37,6 +38,7 @@ namespace JAOT::IR {
 
         std::int64_t integer = 0;
         bool boolean = false;
+        std::string stringValue;
         LocalId local = 0;
         std::string className;
         TypeRef elementType;

@@ -13,6 +13,7 @@ namespace JAOT {
         Int,
         Long,
         Boolean,
+        String,
         Reference,
         Array,
         Void,
@@ -39,7 +40,9 @@ namespace JAOT {
     }
 
     inline bool isReferenceType(const TypeRef &type) {
-        return type.kind == Type::Reference || type.kind == Type::Array;
+        return type.kind == Type::Reference ||
+                type.kind == Type::Array ||
+                type.kind == Type::String;
     }
 
     inline bool sameType(const TypeRef &left, const TypeRef &right) {
@@ -98,6 +101,9 @@ namespace JAOT {
 
             case Type::Long:
                 return "long";
+
+            case Type::String:
+                return "String";
 
             case Type::Boolean:
                 return "boolean";

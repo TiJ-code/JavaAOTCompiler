@@ -28,6 +28,10 @@ namespace JAOT {
             if (value.kind != ValueKind::Int64) {
                 throw std::runtime_error("printLong requires a long value");
             }
+        } else if (name == "printString") {
+            if (value.kind != ValueKind::Reference64) {
+                throw std::runtime_error("printString requires a String value");
+            }
         } else if (name != "printInt" &&
                    name != "printBool") {
             throw std::runtime_error("unknown runtime print function: " +
@@ -47,6 +51,8 @@ namespace JAOT {
             machine_.call("jaot_print_long");
         } else if (name == "printBool") {
             machine_.call("jaot_print_bool");
+        } else if (name == "printString") {
+            machine_.call("jaot_print_string");
         } else {
             machine_.call("jaot_print_int");
         }

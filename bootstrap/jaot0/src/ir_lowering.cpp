@@ -35,6 +35,7 @@ namespace JAOT {
 
                 case Type::Long:
                 case Type::Reference:
+                case Type::String:
                 case Type::Array:
                     return 8;
 
@@ -200,6 +201,12 @@ namespace JAOT {
                         lowered->kind = IR::ExprKind::Character;
                         lowered->type = TypeRef{Type::Char, {}};
                         lowered->integer = expression.integer;
+                        return lowered;
+
+                    case ExprKind::String:
+                        lowered->kind = IR::ExprKind::String;
+                        lowered->type = TypeRef{Type::String, {}};
+                        lowered->stringValue = expression.stringValue;
                         return lowered;
 
                     case ExprKind::ByteInteger:
@@ -410,7 +417,8 @@ namespace JAOT {
                             expression.callee == "printShort" ||
                             expression.callee == "printLong" ||
                             expression.callee == "printChar" ||
-                            expression.callee == "printBool") {
+                            expression.callee == "printBool" ||
+                            expression.callee == "printString") {
                             lowered->callee = MethodSignature{
                                 .name = expression.callee,
                                 .ownerClass = "<runtime>",
@@ -427,7 +435,9 @@ namespace JAOT {
                                             ? Type::Long
                                             : expression.callee == "printChar"
                                             ? Type::Char
-                                            : Type::Boolean,
+                                            : expression.callee == "printBool"
+                                            ? Type::Boolean
+                                            : Type::String,
                                         {}
                                     }
                                 }

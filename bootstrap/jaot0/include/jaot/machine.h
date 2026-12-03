@@ -116,6 +116,7 @@ namespace JAOT {
         ValueLocation emitLongConstant(std::int64_t value) const;
         ValueLocation emitBooleanConstant(bool value) const;
         ValueLocation emitNull() const;
+        ValueLocation emitStringConstant(std::string_view value) const;
 
         ValueLocation loadFrameSlot(int offset, ValueKind kind) const;
 

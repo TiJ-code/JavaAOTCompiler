@@ -17,6 +17,7 @@ namespace JAOT {
             {"short", TokenKind::KwShort},
             {"long", TokenKind::KwLong},
             {"boolean", TokenKind::KwBoolean},
+            {"String", TokenKind::KwString},
             {"true", TokenKind::KwTrue},
             {"false", TokenKind::KwFalse},
             {"return", TokenKind::KwReturn},
@@ -368,6 +369,57 @@ namespace JAOT {
         return {kind, text, startLine, startColumn};
     }
 
+    Token Lexer::stringLiteral() {
+        const std::size_t startLine = line_;
+        const std::size_t startColumn = column_;
+
+        std::string value;
+
+        while (peek() != '"' && peek() != '\0' && peek() != '\n') {
+            char character = advance();
+
+            if (character != '\\') {
+                value += character;
+                continue;
+            }
+
+            if (peek() == '\0' || peek() == '\n') {
+                error("unterminated string literal");
+            }
+
+            switch (advance()) {
+                case 'n':
+                    value += '\n';
+                    break;
+                case 'r':
+                    value += '\r';
+                    break;
+                case 't':
+                    value += '\t';
+                    break;
+                case '\\':
+                    value += '\\';
+                    break;
+                case '"':
+                    value += '"';
+                    break;
+                default:
+                    error("unknown string escape");
+            }
+        }
+
+        if (!match('"')) {
+            error("unterminated string literal");
+        }
+
+        return {
+            .kind = TokenKind::String,
+            .text = std::move(value),
+            .line = startLine,
+            .column = startColumn
+        };
+    }
+
     void Lexer::error(const std::string &message) const {
         throw std::runtime_error("lexer error at " + std::to_string(line_) + ":" +
                                  std::to_string(column_) + ": " + message);
@@ -403,6 +455,9 @@ namespace JAOT {
             advance();
 
             switch (c) {
+                case '"':
+                    tokens.push_back(stringLiteral());
+                    break;
                 case '{':
                     tokens.push_back({TokenKind::LBrace, "{", line, column});
                     break;

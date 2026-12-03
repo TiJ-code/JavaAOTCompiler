@@ -11,6 +11,7 @@
 namespace JAOT {
     enum class ExprKind {
         Character,
+        String,
         Integer,
         ByteInteger,
         ShortInteger,
@@ -33,6 +34,7 @@ namespace JAOT {
 
         int64_t integer = 0;
         bool boolean = false;
+        std::string stringValue;
 
         std::string name;
         std::string op;

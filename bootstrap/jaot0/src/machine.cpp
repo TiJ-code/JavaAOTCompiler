@@ -120,6 +120,22 @@ namespace JAOT {
         return ValueLocation::referenceInRax();
     }
 
+    ValueLocation Machine::emitStringConstant(const std::string_view value) const {
+        static std::size_t nextLabel = 0;
+        const std::string label = ".Ljaot_string_" + std::to_string(nextLabel++);
+        out_ << ".section .rodata\n" << label << ":\n    .string \"";
+        for (const char c : value) {
+            if (c == '\\' || c == '"') out_ << '\\';
+            if (c == '\n') out_ << "\\n";
+            else if (c == '\t') out_ << "\\t";
+            else if (c == '\r') out_ << "\\r";
+            else if (c == '\0') out_ << "\\0";
+            else out_ << c;
+        }
+        out_ << "\"\n.text\n    leaq " << label << "(%rip), %rax\n";
+        return ValueLocation::referenceInRax();
+    }
+
     ValueLocation Machine::loadFrameSlot(const int offset, const ValueKind kind) const {
         if (kind == ValueKind::Char8) {
             out_ << "    movzbl " << offset << "(%rbp), %eax\n";

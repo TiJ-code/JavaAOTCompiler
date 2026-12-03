@@ -46,6 +46,8 @@ namespace JAOT {
         switch (expression.kind) {
             case IR::ExprKind::Character:
                 return machine_.emitCharConstant(expression.integer);
+            case IR::ExprKind::String:
+                return machine_.emitStringConstant(expression.stringValue);
             case IR::ExprKind::ByteInteger:
                 return machine_.emitByteConstant(expression.integer);
 

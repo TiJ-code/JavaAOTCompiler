@@ -22,6 +22,7 @@ namespace JAOT {
                     return 4;
                 case Type::Long:
                 case Type::Reference:
+                case Type::String:
                 case Type::Array:
                     return 8;
                 case Type::Void:
@@ -41,6 +42,12 @@ namespace JAOT {
                 case IR::ExprKind::Character:
                     if (expression.type.kind != Type::Char) {
                         invalid("character expression has non-char type");
+                    }
+                    return;
+
+                case IR::ExprKind::String:
+                    if (expression.type.kind != Type::String) {
+                        invalid("string expression has non-string type");
                     }
                     return;
 

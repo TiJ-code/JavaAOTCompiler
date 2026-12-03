@@ -22,6 +22,7 @@ namespace JAOT {
             check(TokenKind::KwInt) ||
             check(TokenKind::KwShort) ||
             check(TokenKind::KwLong) ||
+            check(TokenKind::KwString) ||
             check(TokenKind::KwBoolean)) {
             const ParsedType type = parseType(false);
             return parseVariableDeclaration(type.type);

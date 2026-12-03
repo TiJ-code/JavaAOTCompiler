@@ -27,6 +27,8 @@ namespace JAOT {
 
         Token integer();
 
+        Token stringLiteral();
+
         void error(const std::string &message) const;
 
         std::string source_;
