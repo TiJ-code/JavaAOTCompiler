@@ -1,0 +1,10 @@
+class Main {
+    static void main() {
+        String greeting = "Hello, \"JAOT\"!\n";
+        String empty = "";
+
+        printString(greeting);
+        printString(empty);
+        printString("backslash: \\");
+    }
+}
