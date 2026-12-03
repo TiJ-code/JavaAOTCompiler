@@ -13,6 +13,7 @@ void *jaot_array_allocate(std::size_t length, std::size_t elementSize);
 void *jaot_array_element(void *array, std::int64_t index, std::size_t elementSize);
 void jaot_array_bounds_failure();
 
+void jaot_print_string(const char *value);
 void jaot_print_char(unsigned char value);
 void jaot_print_byte(signed char value);
 void jaot_print_short(short value);
