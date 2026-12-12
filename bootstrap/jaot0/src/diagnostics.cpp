@@ -71,6 +71,8 @@ namespace JAOT {
                 return "IR validation";
             case DiagnosticPhase::CodeGeneration:
                 return "code generation";
+            case DiagnosticPhase::Internal:
+                return "internal";
         }
 
         return "compiler";
@@ -93,6 +95,22 @@ namespace JAOT {
 
     [[noreturn]] void raiseDiagnostic(Diagnostic diagnostic) {
         throw DiagnosticException(std::move(diagnostic));
+    }
+
+    [[noreturn]] void raiseInternalDiagnostic(
+        const DiagnosticPhase phase,
+        const std::string &message
+    ) {
+        raiseDiagnostic({
+            .severity = DiagnosticsSeverity::Error,
+            .phase = phase,
+            .span = SourceSpan::point(1, 1),
+            .message = message,
+            .fileName = "<compiler>",
+            .source = "",
+            .notes = {},
+            .help = "This indicates a compiler bug; please report it."
+        });
     }
 
     void renderDiagnostic(const Diagnostic &diagnostic, std::ostream &out) {

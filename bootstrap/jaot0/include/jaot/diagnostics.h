@@ -46,7 +46,8 @@ namespace JAOT {
         SemanticAnalysis,
         IRLowering,
         IRValidation,
-        CodeGeneration
+        CodeGeneration,
+        Internal
     };
 
     struct DiagnosticNote {
@@ -79,6 +80,10 @@ namespace JAOT {
     };
 
     [[noreturn]] void raiseDiagnostic(Diagnostic diagnostic);
+    [[noreturn]] void raiseInternalDiagnostic(
+        DiagnosticPhase phase,
+        const std::string &message
+    );
 
     void renderDiagnostic(const Diagnostic &diagnostic, std::ostream &out);
 

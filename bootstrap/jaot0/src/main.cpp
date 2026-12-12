@@ -30,7 +30,10 @@ namespace {
         std::ifstream input(path);
 
         if (!input) {
-            throw std::runtime_error("could not open file " + path);
+            JAOT::raiseInternalDiagnostic(
+                JAOT::DiagnosticPhase::Internal,
+                "could not open file " + path
+            );
         }
 
         std::ostringstream contents;
@@ -67,7 +70,10 @@ int main(int argc, char **argv) {
 
             if (arg == "-o") {
                 if (i + 1 >= argc) {
-                    throw std::runtime_error("-o requires a path");
+                    JAOT::raiseInternalDiagnostic(
+                        JAOT::DiagnosticPhase::Internal,
+                        "-o requires a path"
+                    );
                 }
 
                 outputPath = argv[++i];
@@ -75,22 +81,34 @@ int main(int argc, char **argv) {
             }
 
             if (!arg.empty() && arg[0] == '-') {
-                throw std::runtime_error("unkown option: " + arg);
+                JAOT::raiseInternalDiagnostic(
+                    JAOT::DiagnosticPhase::Internal,
+                    "unknown option: " + arg
+                );
             }
 
             if (!inputPath.empty()) {
-                throw std::runtime_error("only one input file is supported");
+                JAOT::raiseInternalDiagnostic(
+                    JAOT::DiagnosticPhase::Internal,
+                    "only one input file is supported"
+                );
             }
 
             inputPath = arg;
         }
 
         if (inputPath.empty()) {
-            throw std::runtime_error("no input file");
+            JAOT::raiseInternalDiagnostic(
+                JAOT::DiagnosticPhase::Internal,
+                "no input file"
+            );
         }
 
         if (!assembly) {
-            throw std::runtime_error("stage 0 currently emits assembly only; use -S");
+            JAOT::raiseInternalDiagnostic(
+                JAOT::DiagnosticPhase::Internal,
+                "stage 0 currently emits assembly only; use -S"
+            );
         }
 
         JAOT::SourceFile sourceFile{
@@ -119,7 +137,10 @@ int main(int argc, char **argv) {
         std::ofstream output(outputPath);
 
         if (!output) {
-            throw std::runtime_error("could not open file " + outputPath);
+            JAOT::raiseInternalDiagnostic(
+                JAOT::DiagnosticPhase::Internal,
+                "could not open file " + outputPath
+            );
         }
 
         JAOT::CodeGenerator generator;
