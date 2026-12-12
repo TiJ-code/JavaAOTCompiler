@@ -1,0 +1,13 @@
+class Main {
+    static void main() {
+        String[] values = new String[2];
+
+        printBool(values[0] == null);
+        printBool(values[1] == null);
+
+        values[0] = "hello";
+        values[1] = "world";
+        printString(values[0]);
+        printString(values[1]);
+    }
+}

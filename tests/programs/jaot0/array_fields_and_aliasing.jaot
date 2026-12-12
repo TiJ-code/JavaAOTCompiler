@@ -1,0 +1,22 @@
+class Holder {
+    int[] values;
+}
+
+class Main {
+    static void update(int[] values) {
+        values[0] = 42;
+    }
+
+    static int[] getValues(Holder holder) {
+        return holder.values;
+    }
+
+    static void main() {
+        Holder holder = new Holder();
+        holder.values = new int[1];
+        int[] alias = getValues(holder);
+        update(alias);
+        printInt(holder.values[0]);
+        printBool(alias == holder.values);
+    }
+}

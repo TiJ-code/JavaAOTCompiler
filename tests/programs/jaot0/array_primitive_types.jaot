@@ -1,0 +1,19 @@
+class Main {
+    static void main() {
+        char[] letters = new char[1];
+        short[] shorts = new short[1];
+        long[] longs = new long[1];
+
+        printChar(letters[0]);
+        printShort(shorts[0]);
+        printLong(longs[0]);
+
+        letters[0] = 'A';
+        shorts[0] = 123s;
+        longs[0] = 456L;
+
+        printChar(letters[0]);
+        printShort(shorts[0]);
+        printLong(longs[0]);
+    }
+}

@@ -1,0 +1,24 @@
+class Node {
+    int value;
+}
+
+class Main {
+    static Node[] makeNodes() {
+        return new Node[2];
+    }
+
+    static void fill(Node[] nodes) {
+        nodes[0] = new Node();
+        nodes[0].value = 7;
+    }
+
+    static void main() {
+        Node[] nodes = makeNodes();
+        printBool(nodes[0] == null);
+        printBool(nodes[1] == null);
+        fill(nodes);
+        printBool(nodes[0] == null);
+        Node first = nodes[0];
+        printInt(first.value);
+    }
+}
