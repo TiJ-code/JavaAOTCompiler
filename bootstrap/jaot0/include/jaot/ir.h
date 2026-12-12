@@ -25,6 +25,7 @@ namespace JAOT::IR {
         NewArray,
         Local,
         FieldAccess,
+        StringLength,
         ArrayAccess,
         Unary,
         Binary,

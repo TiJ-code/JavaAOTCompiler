@@ -223,24 +223,41 @@ namespace JAOT {
                         semanticError(expression.location, "incomplete field access");
                     }
                     const TypeRef receiverType = checkExpression(
-                        *expression.left, scopes, initialized, methods, fields,
-                        currentClass);
+                        *expression.left,
+                        scopes,
+                        initialized,
+                        methods,
+                        fields,
+                        currentClass
+                    );
+
+                    if (receiverType.kind == Type::String && expression.name == "length") {
+                        return primitiveType(Type::Int);
+                    }
+
                     if (receiverType.kind != Type::Reference) {
                         semanticError(
                             expression.location,
-                            "field access requires a reference receiver");
+                            "field access requires a reference receiver"
+                        );
                     }
+
                     if (receiverType.className.empty()) {
                         semanticError(
                             expression.location,
-                            "field access requires a class-typed reference");
+                            "field access requires a class-typed reference"
+                        );
                     }
-                    const FieldInfo *field =
-                            findField(fields, receiverType.className, expression.name);
+
+                    const FieldInfo *field = findField(
+                        fields, receiverType.className, expression.name
+                    );
+
                     if (field == nullptr) {
                         semanticError(
                             expression.location,
-                            "unknown field: " + expression.name);
+                            "unknown field: " + expression.name
+                        );
                     }
                     return field->type;
                 }
@@ -718,6 +735,26 @@ namespace JAOT {
                         methods, fields, currentClass);
 
                     if (statement.assignmentTarget) {
+                        if (statement.assignmentTarget->kind == ExprKind::FieldAccess &&
+                            statement.assignmentTarget->name == "length" &&
+                            statement.assignmentTarget->left) {
+                            const TypeRef receiverType = checkExpression(
+                                *statement.assignmentTarget->left,
+                                scopes,
+                                flow.initialized,
+                                methods,
+                                fields,
+                                currentClass
+                            );
+
+                            if (receiverType.kind == Type::String) {
+                                semanticError(
+                                    statement.assignmentTarget->location,
+                                    "String.length is read-only"
+                                );
+                            }
+                        }
+
                         const TypeRef targetType = checkExpression(
                             *statement.assignmentTarget, scopes,
                             flow.initialized, methods, fields, currentClass);

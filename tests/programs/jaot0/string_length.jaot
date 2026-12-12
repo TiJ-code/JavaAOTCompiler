@@ -1,0 +1,12 @@
+class Main {
+    static void main() {
+        String empty = "";
+        String greeting = "Hello";
+        String escaped = "line\nvalue";
+
+        printInt(empty.length);
+        printInt(greeting.length);
+        printInt(escaped.length);
+        printInt("JAOT".length);
+    }
+}

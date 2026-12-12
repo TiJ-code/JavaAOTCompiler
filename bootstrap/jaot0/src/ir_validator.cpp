@@ -170,6 +170,24 @@ namespace JAOT {
                     return;
                 }
 
+                case IR::ExprKind::StringLength: {
+                    if (!expression.left) {
+                        invalid("string length has no receiver");
+                    }
+
+                    validateExpression(*expression.left, locals, classes, methods);
+
+                    if (expression.left->type.kind != Type::String) {
+                        invalid("string length receiver is not a String");
+                    }
+
+                    if (expression.type.kind != Type::Int) {
+                        invalid("string length has incorrect type");
+                    }
+
+                    return;
+                }
+
                 case IR::ExprKind::ArrayAccess:
                     if (!expression.left || !expression.right) {
                         invalid("array access is incomplete");

@@ -291,8 +291,15 @@ namespace JAOT {
                             loweringError("incomplete field access");
                         }
 
-                        lowered->kind = IR::ExprKind::FieldAccess;
                         lowered->left = lowerExpression(*expression.left);
+
+                        if (lowered->left->type.kind == Type::String && expression.name == "length") {
+                            lowered->kind = IR::ExprKind::StringLength;
+                            lowered->type = primitiveType(Type::Int);
+                            return lowered;
+                        }
+
+                        lowered->kind = IR::ExprKind::FieldAccess;
 
                         if (lowered->left->type.kind != Type::Reference) {
                             loweringError("field receiver is not a reference");

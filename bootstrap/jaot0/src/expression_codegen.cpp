@@ -85,6 +85,21 @@ namespace JAOT {
                     valueKindForType(expression.type)
                 );
 
+            case IR::ExprKind::StringLength: {
+                if (!expression.left) {
+                    throw std::runtime_error("string length has no receiver");
+                }
+
+                const ValueLocation receiver = lower(*expression.left);
+                const std::string nonNullLabel = makeLabel("string_length_nonnull");
+
+                machine_.jumpIfNotZero(receiver, nonNullLabel);
+                runtime_.failNullDereference();
+                machine_.label(nonNullLabel);
+
+                return machine_.loadMemory(receiver, 0, ValueKind::Int32);
+            }
+
             case IR::ExprKind::FieldAccess:
                 return lowerFieldAccess(expression);
 
