@@ -134,10 +134,19 @@ namespace JAOT {
         return ValueLocation::referenceInRax();
     }
 
-    ValueLocation Machine::emitStringConstant(const std::string_view value) const {
-        static std::size_t nextLabel = 0;
+    ValueLocation Machine::emitStringConstant(const std::string_view value) {
+        const std::string key(value);
 
-        const std::string base = ".Ljaot_string_" + std::to_string(nextLabel++);
+        const auto found = stringLabels_.find(key);
+        if (found != stringLabels_.end()) {
+            out_ << ".text\n";
+            out_ << "    leaq " << found->second << "(%rip), %rax\n";
+            return ValueLocation::referenceInRax();
+        }
+
+        const std::string base = ".Ljaot_string_" + std::to_string(nextStringLabel_++);
+
+        stringLabels_.emplace(key, base);
 
         out_ << ".section .rodata\n";
         out_ << base << "_data:\n";

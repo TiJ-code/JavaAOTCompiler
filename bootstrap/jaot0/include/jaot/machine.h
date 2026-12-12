@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <ostream>
 #include <string_view>
+#include <unordered_map>
 
 namespace JAOT {
 
@@ -100,6 +101,15 @@ namespace JAOT {
     };
 
     class Machine {
+    private:
+        void emitCallInstruction(std::string_view symbol) const;
+
+        std::ostream &out_;
+        int stackDepth_ = 0;
+
+        std::unordered_map<std::string, std::string> stringLabels_;
+        std::size_t nextStringLabel_ = 0;
+
     public:
         explicit Machine(std::ostream &out);
 
@@ -116,7 +126,7 @@ namespace JAOT {
         ValueLocation emitLongConstant(std::int64_t value) const;
         ValueLocation emitBooleanConstant(bool value) const;
         ValueLocation emitNull() const;
-        ValueLocation emitStringConstant(std::string_view value) const;
+        ValueLocation emitStringConstant(std::string_view value);
 
         ValueLocation loadFrameSlot(int offset, ValueKind kind) const;
 
@@ -158,10 +168,5 @@ namespace JAOT {
         void emitDivision(std::string_view methodName, std::size_t labelId) const;
         void emitDivision(std::string_view methodName, std::size_t labelId, ValueKind kind) const;
 
-    private:
-        void emitCallInstruction(std::string_view symbol) const;
-
-        std::ostream &out_;
-        int stackDepth_ = 0;
     };
 }
