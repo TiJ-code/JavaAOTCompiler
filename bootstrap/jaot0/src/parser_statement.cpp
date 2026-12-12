@@ -90,11 +90,18 @@ namespace JAOT {
             }
         }
 
-        if (check(TokenKind::Identifier) &&
-            index_ + 1 < tokens_.size() &&
-            tokens_[index_ + 1].kind == TokenKind::Identifier) {
-            const ParsedType type = parseType(false);
-            return parseVariableDeclaration(type.type);
+        if (check(TokenKind::Identifier)) {
+            std::size_t lookahead = index_ + 1;
+            while (lookahead + 1 < tokens_.size() &&
+                   tokens_[lookahead].kind == TokenKind::LBracket &&
+                   tokens_[lookahead + 1].kind == TokenKind::RBracket) {
+                lookahead += 2;
+            }
+            if (lookahead < tokens_.size() &&
+                tokens_[lookahead].kind == TokenKind::Identifier) {
+                const ParsedType type = parseType(false);
+                return parseVariableDeclaration(type.type);
+            }
         }
 
         Stmt statement;

@@ -384,8 +384,8 @@ namespace JAOT {
                                 loweringError(
                                     "arithmetic operators require matching numeric operands");
                             }
-                        } else if (lowered->left->type.kind !=
-                                       lowered->right->type.kind) {
+                        } else if (!isAssignable(lowered->left->type, lowered->right->type) &&
+                                   !isAssignable(lowered->right->type, lowered->left->type)) {
                             loweringError(
                                 "comparison operands must have compatible types");
                         }

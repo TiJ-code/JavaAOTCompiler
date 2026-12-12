@@ -244,7 +244,8 @@ namespace JAOT {
                     validateExpression(*expression.left, locals, classes, methods);
                     validateExpression(*expression.right, locals, classes, methods);
 
-                    if (expression.left->type.kind != expression.right->type.kind) {
+                    if (!isAssignable(expression.left->type, expression.right->type) &&
+                        !isAssignable(expression.right->type, expression.left->type)) {
                         invalid("binary operands have different types");
                     }
 

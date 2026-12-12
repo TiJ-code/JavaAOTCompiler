@@ -58,6 +58,20 @@ namespace JAOT {
             }
         }
 
+        const char *registerName16(const ValueLocation value) {
+            switch (value.storage) {
+                case ValueStorage::Eax:
+                    return "%ax";
+                case ValueStorage::Ecx:
+                    return "%cx";
+                case ValueStorage::Edx:
+                    return "%dx";
+                default:
+                    throw std::runtime_error(
+                        "short-sized value has no supported register name");
+            }
+        }
+
     }
 
     Machine::Machine(std::ostream &out) : out_(out) {}
@@ -246,7 +260,7 @@ namespace JAOT {
                 value.storage != ValueStorage::Edx) {
                 throw std::runtime_error("short value is not in a supported register");
             }
-            out_ << "    movw " << registerName(value) << ", " << offset << "(%rax)\n";
+            out_ << "    movw " << registerName16(value) << ", " << offset << "(%rax)\n";
             return;
         }
 
