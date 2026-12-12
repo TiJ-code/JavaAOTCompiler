@@ -311,19 +311,64 @@ If allocation fails, the program terminates abnormally.
 Reading or writing a field through a `null` reference terminates the program
 abnormally with a null-dereference runtime failure.
 
-## 7.6 Future types
+## 7.6 `String`
 
-The following are intentionally reserved for later stages:
+`String` is a reference type whose values are immutable, null-terminated
+sequences of characters. String literals use double quotes:
 
-```text
-char
-arrays
-String
+```java
+String greeting = "Hello, JAOT!";
+String escaped = "line one\nline two";
 ```
+
+Supported escapes are `\0`, `\n`, `\r`, `\t`, `\\`, and `\"`. A string literal
+may contain any number of characters, including zero characters. String
+literals have `String` type and can be assigned, passed to methods, or
+returned wherever `String` is expected. `String` is distinct from every
+numeric, character, boolean, and class reference type and JAOT0 does not
+implicitly convert between them.
+
+String values are references. A string literal denotes a static read-only
+value that exists for the lifetime of the program. String equality is not
+defined by character contents; `==` and `!=` compare references. `null` is a
+valid `String` value. `printString(String value)` prints the characters
+followed by a newline.
+
+## 7.7 Arrays
+
+JAOT0 supports one-dimensional arrays. An array type is written by placing
+`[]` after an element type:
+
+```java
+int[] values = new int[3];
+boolean[] flags = new boolean[2];
+```
+
+The element type may be any non-`void`, non-array value type. Array allocation
+requires an `int` length and creates a distinct array whose elements are
+initialized to their type's default value. A negative length is a runtime
+failure. Arrays are reference values, so `null` is valid for an array type.
+
+Array access uses a zero-based `int` index:
+
+```java
+values[0] = 42;
+printInt(values[0]);
+```
+
+Reading or writing an array through `null`, using a negative index, or using an
+index greater than or equal to the array length terminates the program with a
+runtime failure. Arrays do not expose a length field or bounds-checking
+operation in the language.
+
+## 7.8 Future types
+
+No additional built-in types are currently specified for later stages.
 
 ## 8. Variables
 
-Local variables of type `char`, `short`, `int`, `long`, `boolean`, or a declared class reference type can
+Local variables of type `char`, `short`, `int`, `long`, `boolean`, `String`,
+array type, or a declared class reference type can
 be declared inside methods. They may be declared with or without an initializer:
 
 ```java
@@ -331,6 +376,7 @@ int answer;
 int initialized = 42;
 long distance = 5000000000L;
 boolean enabled = true;
+String greeting = "Hello, JAOT!";
 Node next = null;
 ```
 
@@ -384,6 +430,7 @@ Expressions can contain:
 
 - integer literals
 - character, short, and long literals
+- string literals
 - boolean literals
 - `null`
 - object allocation expressions
@@ -753,6 +800,7 @@ long
 short
 char
 boolean
+String
 true
 false
 null
@@ -778,6 +826,8 @@ JAOT0 uses:
 ,
 .
 =
+"
+'
 + - * /
 == != < <= > >=
 ```
@@ -806,7 +856,7 @@ class-declaration
         "}" ;
 
 field-declaration
-    ::= value-type identifier ";" ;
+    ::= (value-type | array-type) identifier ";" ;
 
 method-declaration
     ::= "static"
@@ -819,15 +869,11 @@ parameter-list
     ::= parameter ("," parameter)* ;
     
 parameter
-    ::= value-type identifier ;
+    ::= (value-type | array-type) identifier ;
 
 type
-    ::= "int"
-      | "byte"
-      | "short"
-      | "long"
-      | "boolean"
-      | identifier
+    ::= value-type
+      | array-type
       | "void";
 
 value-type
@@ -836,7 +882,12 @@ value-type
       | "short"
       | "long"
       | "boolean"
-      | identifier;
+      | "String"
+      | identifier
+      ;
+
+array-type
+    ::= value-type "[]";
 
 block
     ::= "{"
@@ -855,7 +906,8 @@ statement
       | return-statement;
 
 variable-declaration
-    ::= value-type identifier ("=" expression)? ";" ;
+    ::= (value-type | array-type) identifier
+        ("=" expression)? ";" ;
 
 assignment-statement
     ::= assignable "=" expression ";" ;
@@ -912,16 +964,19 @@ primary-expression
       | short-literal
       | long-literal
       | character-literal
+      | string-literal
       | "true"
       | "false"
       | "null"
       | "new" identifier "(" ")"
+      | "new" value-type "[" expression "]"
       | identifier
       | method-call
       | "(" expression ")" ;
 
 postfix-expression
-    ::= primary-expression ("." identifier)* ;
+    ::= primary-expression
+        (("." identifier) | ("[" expression "]"))* ;
       
 method-call
     ::= identifier
@@ -947,6 +1002,9 @@ byte-literal
 character-literal
     ::= "'" character "'"
       | "'" escape-sequence "'" ;
+
+string-literal
+    ::= '"' string-character* '"' ;
     
 identifier
     ::= (letter | "_") (letter | digit | "_")* ;
