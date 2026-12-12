@@ -397,7 +397,7 @@ namespace JAOT {
                         lowered->kind = IR::ExprKind::Call;
 
                         if (expression.callee == "printInt" ||
-                        expression.callee == "printByte" ||
+                            expression.callee == "printByte" ||
                             expression.callee == "printShort" ||
                             expression.callee == "printLong" ||
                             expression.callee == "printChar" ||

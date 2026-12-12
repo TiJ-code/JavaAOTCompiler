@@ -25,8 +25,6 @@ namespace JAOT {
         ValueLocation lower(const IR::Expr &expression);
 
     private:
-        [[nodiscard]] ValueKind valueKind(const TypeRef &type) const;
-
         ValueLocation lowerFieldAccess(const IR::Expr &expression);
         ValueLocation lowerArrayAccess(const IR::Expr &expression);
         ValueLocation lowerUnary(const IR::Expr &expression);

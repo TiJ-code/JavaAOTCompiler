@@ -1,4 +1,5 @@
 #include "jaot/semantic.h"
+#include "jaot/runtime_codegen.h"
 
 #include <algorithm>
 #include <unordered_map>
@@ -370,6 +371,42 @@ namespace JAOT {
                 }
 
                 case ExprKind::Call: {
+                    if (const RuntimeIntrinsicInfo *intrinsic = findRuntimeIntrinsic(expression.callee);
+                        intrinsic != nullptr &&
+                        intrinsic->intrinsic != RuntimeIntrinsic::StringEquals) {
+                        if (expression.arguments.size() != intrinsic->parameterTypes.size()) {
+                            semanticError(
+                                expression.location,
+                                "incorrect argument count for " +
+                                std::string(expression.callee));
+                        }
+
+                        for (std::size_t i = 0; i < expression.arguments.size(); ++i) {
+                            const TypeRef argumentType = checkExpression(
+                                *expression.arguments[i],
+                                scopes,
+                                initialized,
+                                methods,
+                                fields,
+                                currentClass
+                            );
+
+                            if (!isAssignable(argumentType, intrinsic->parameterTypes[i])) {
+                                semanticError(
+                                    expression.arguments[i]->location,
+                                    "argument to " +
+                                    std::string(expression.callee) +
+                                    " must have type " +
+                                    typeName(intrinsic->parameterTypes[i]) +
+                                    " (actual: " +
+                                    typeName(argumentType) + ")"
+                                );
+                            }
+                        }
+
+                        return intrinsic->returnType;
+                    }
+
                     if (expression.callee == "printInt") {
                         if (expression.arguments.size() != 1) {
                             semanticError(

@@ -1,6 +1,97 @@
 #include "jaot/runtime_codegen.h"
 
+#include <array>
+#include <stdexcept>
+
 namespace JAOT {
+    namespace {
+        using namespace std::string_view_literals;
+
+        const std::array<RuntimeIntrinsicInfo, 8> Intrinsics = {
+            {
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintChar,
+                    .sourceName = "printChar"sv,
+                    .symbol = "jaot_print_char"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Char)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintByte,
+                    .sourceName = "printByte"sv,
+                    .symbol = "jaot_print_byte"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Byte)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintShort,
+                    .sourceName = "printShort"sv,
+                    .symbol = "jaot_print_short"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Short)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintInt,
+                    .sourceName = "printInt"sv,
+                    .symbol = "jaot_print_int"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Int)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintLong,
+                    .sourceName = "printLong"sv,
+                    .symbol = "jaot_print_long"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Long)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintBool,
+                    .sourceName = "printBool"sv,
+                    .symbol = "jaot_print_bool"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {primitiveType(Type::Boolean)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::PrintString,
+                    .sourceName = "printString"sv,
+                    .symbol = "jaot_print_string"sv,
+                    .returnType = primitiveType(Type::Boolean),
+                    .parameterTypes = {primitiveType(Type::String)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::StringEquals,
+                    .sourceName = "<string-equals>"sv,
+                    .symbol = "jaot_string_equals"sv,
+                    .returnType = primitiveType(Type::Void),
+                    .parameterTypes = {
+                        primitiveType(Type::String),
+                        primitiveType(Type::String)
+                    }
+                },
+            }
+        };
+    }
+
+    const RuntimeIntrinsicInfo *findRuntimeIntrinsic(const std::string_view sourceName) {
+        for (const RuntimeIntrinsicInfo &info : Intrinsics) {
+            if (info.sourceName == sourceName) {
+                return &info;
+            }
+        }
+
+        return nullptr;
+    }
+
+    const RuntimeIntrinsicInfo &runtimeIntrinsic(const RuntimeIntrinsic intrinsic) {
+        for (const RuntimeIntrinsicInfo &info : Intrinsics) {
+            if (info.intrinsic == intrinsic) {
+                return info;
+            }
+        }
+
+        throw std::runtime_error("unknown runtime intrinsic");
+    }
+
     RuntimeEmitter::RuntimeEmitter(Machine &machine) : machine_(machine) {
     }
 
@@ -12,50 +103,14 @@ namespace JAOT {
     }
 
     void RuntimeEmitter::print(const ValueLocation value, const std::string_view name) const {
-        if (name == "printChar") {
-            if (value.kind != ValueKind::Char8) {
-                throw std::runtime_error("printChar requires a char value");
-            }
-        } else if (name == "printByte") {
-            if (value.kind != ValueKind::Int8) {
-                throw std::runtime_error("printByte requires a byte value");
-            }
-        } else if (name == "printShort") {
-            if (value.kind != ValueKind::Int16) {
-                throw std::runtime_error("printShort requires a short value");
-            }
-        } else if (name == "printLong") {
-            if (value.kind != ValueKind::Int64) {
-                throw std::runtime_error("printLong requires a long value");
-            }
-        } else if (name == "printString") {
-            if (value.kind != ValueKind::Reference64) {
-                throw std::runtime_error("printString requires a String value");
-            }
-        } else if (name != "printInt" &&
-                   name != "printBool") {
-            throw std::runtime_error("unknown runtime print function: " +
-                                     std::string(name));
-        } else if (value.kind != ValueKind::Int32) {
-            throw std::runtime_error("runtime print operation requires an integer value");
+        const RuntimeIntrinsicInfo *info = findRuntimeIntrinsic(name);
+
+        if (info == nullptr) {
+            throw std::runtime_error("unknown runtime intrinsic: " + std::string(name));
         }
 
         machine_.prepareArgument(value, 0);
-        if (name == "printChar") {
-            machine_.call("jaot_print_char");
-        } else if (name == "printByte") {
-            machine_.call("jaot_print_byte");
-        } else if (name == "printShort") {
-            machine_.call("jaot_print_short");
-        } else if (name == "printLong") {
-            machine_.call("jaot_print_long");
-        } else if (name == "printBool") {
-            machine_.call("jaot_print_bool");
-        } else if (name == "printString") {
-            machine_.call("jaot_print_string");
-        } else {
-            machine_.call("jaot_print_int");
-        }
+        machine_.call(info->symbol);
     }
 
     void RuntimeEmitter::failNullDereference() const {

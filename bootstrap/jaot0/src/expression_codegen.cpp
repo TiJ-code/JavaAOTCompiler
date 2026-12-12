@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "jaot/abi.h"
+
 namespace JAOT {
     ExpressionLowerer::ExpressionLowerer(
         Machine &machine,
@@ -18,34 +20,6 @@ namespace JAOT {
           methods_(methods),
           classes_(classes),
           methodName_(std::move(methodName)) {
-    }
-
-    ValueKind ExpressionLowerer::valueKind(const TypeRef &type) const {
-        if (isReferenceType(type)) {
-            return ValueKind::Reference64;
-        }
-
-        switch (type.kind) {
-            case Type::Char:
-                return ValueKind::Char8;
-            case Type::Byte:
-                return ValueKind::Int8;
-            case Type::Short:
-                return ValueKind::Int16;
-            case Type::Long:
-                return ValueKind::Int64;
-            case Type::Boolean:
-            case Type::Int:
-                return ValueKind::Int32;
-            case Type::Reference:
-            case Type::String:
-            case Type::Array:
-                return ValueKind::Reference64;
-            case Type::Void:
-                throw std::logic_error("void has no value kind");
-        }
-
-        throw std::logic_error("unknown type has no value kind");
     }
 
     std::string ExpressionLowerer::makeLabel(std::string_view prefix) {
@@ -108,7 +82,7 @@ namespace JAOT {
             case IR::ExprKind::Local:
                 return machine_.loadFrameSlot(
                     frame_.offset(expression.local),
-                    valueKind(expression.type)
+                    valueKindForType(expression.type)
                 );
 
             case IR::ExprKind::FieldAccess:
@@ -147,7 +121,7 @@ namespace JAOT {
         return machine_.loadMemory(
             receiver,
             static_cast<int>(expression.fieldOffset),
-            valueKind(expression.type)
+            valueKindForType(expression.type)
         );
     }
 
@@ -173,7 +147,7 @@ namespace JAOT {
         return machine_.loadMemory(
             address,
             0,
-            valueKind(expression.type)
+            valueKindForType(expression.type)
         );
     }
 
@@ -262,7 +236,7 @@ namespace JAOT {
             expression.binaryOperator == "*") {
             machine_.emitBinaryOperation(
                 expression.binaryOperator,
-                valueKind(expression.type));
+                valueKindForType(expression.type));
             return expression.type.kind == Type::Long
                 ? ValueLocation::longInRax()
                 : expression.type.kind == Type::Short
@@ -276,7 +250,7 @@ namespace JAOT {
             machine_.emitDivision(
                 methodName_,
                 labelCounter_++,
-                valueKind(expression.type));
+                valueKindForType(expression.type));
             return expression.type.kind == Type::Long
                 ? ValueLocation::longInRax()
                 : expression.type.kind == Type::Short
