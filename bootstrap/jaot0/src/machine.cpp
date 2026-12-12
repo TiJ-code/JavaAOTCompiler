@@ -144,7 +144,9 @@ namespace JAOT {
             return ValueLocation::referenceInRax();
         }
 
-        const std::string base = ".Ljaot_string_" + std::to_string(nextStringLabel_++);
+        static std::size_t globalStringLabel = 0;
+        const std::string base = ".Ljaot_string_" +
+            std::to_string(globalStringLabel++);
 
         stringLabels_.emplace(key, base);
 
