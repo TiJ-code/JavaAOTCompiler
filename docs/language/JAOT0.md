@@ -332,7 +332,18 @@ String values are references. A string literal denotes a static read-only
 value that exists for the lifetime of the program. String equality is not
 defined by character contents; `==` and `!=` compare references. `null` is a
 valid `String` value. `printString(String value)` prints the characters
-followed by a newline.
+followed by a newline. The `length` member of a `String` expression produces
+the number of characters in the string as an `int`:
+
+```java
+String greeting = "Hello";
+printInt(greeting.length);
+printInt("JAOT".length);
+```
+
+Reading `length` through a `null` `String` reference terminates the program
+abnormally with a null-dereference runtime failure. `length` is read-only and
+cannot be used as an assignment target.
 
 ## 7.7 Arrays
 
@@ -1013,7 +1024,8 @@ identifier
 This grammar is intentionally small. The grammar describes syntax; semantic
 analysis enforces the operand, condition, argument, assignment, and return
 types described above. An identifier used as a type must name a declared class.
-`void` is valid only as a method return type. A `postfix-expression` can be
-used as an expression only when each selected member names a field of the
-preceding expression's class type; method calls are static and use the
+`void` is valid only as a method return type. A `postfix-expression` can be used as an expression when each selected member
+names a field of the preceding expression's class type or is `length` selected
+from a `String` expression. The `String.length` expression has type `int`.
+`String.length` is read-only. Method calls are static and use the
 `method-call` forms above.
