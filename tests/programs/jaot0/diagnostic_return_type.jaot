@@ -1,0 +1,8 @@
+class Main {
+    static int value() {
+        return true;
+    }
+
+    static void main() {
+    }
+}

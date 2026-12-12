@@ -1,0 +1,8 @@
+class Main {
+    static void takesInt(int value) {
+    }
+
+    static void main() {
+        takesInt(true);
+    }
+}

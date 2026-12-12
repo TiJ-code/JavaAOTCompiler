@@ -1,0 +1,6 @@
+class Main {
+    static void main() {
+        int value;
+        value = true;
+    }
+}
