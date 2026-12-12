@@ -11,12 +11,15 @@ struct JaotString {
     const char *data;
 };
 
-void *jaot_allocate(std::size_t size);
-void jaot_null_dereference();
-
-void *jaot_array_allocate(std::size_t length, std::size_t elementSize);
+void *jaot_array_allocate(std::int64_t length, std::size_t elementSize);
 void *jaot_array_element(void *array, std::int64_t index, std::size_t elementSize);
-void jaot_array_bounds_failure();
+
+[[noreturn]] void jaot_null_dereference();
+[[noreturn]] void jaot_allocation_failure();
+[[noreturn]] void jaot_negative_array_length();
+[[noreturn]] void jaot_array_bounds_failure();
+
+void *jaot_allocate(std::size_t size);
 
 void jaot_print_string(const JaotString *value);
 void jaot_print_char(unsigned char value);
