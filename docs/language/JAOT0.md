@@ -343,7 +343,19 @@ printInt("JAOT".length);
 
 Reading `length` through a `null` `String` reference terminates the program
 abnormally with a null-dereference runtime failure. `length` is read-only and
-cannot be used as an assignment target.
+cannot be used as an assignment target. The `+` operator concatenates two
+`String` values and produces a new `String` containing the characters of the
+left operand followed by the characters of the right operand:
+
+```java
+String greeting = "Hello, " + "JAOT!";
+String combined = greeting + " Runtime";
+```
+
+Both operands of string concatenation must have type `String`. Numeric,
+character, boolean, and class reference values are not implicitly converted to
+strings. Concatenation involving `null` terminates the program abnormally with
+a null-dereference runtime failure.
 
 ## 7.7 Arrays
 
@@ -457,7 +469,7 @@ The initial operators are:
 
 | Operator | Meaning               |
 |----------|-----------------------|
-| `+`      | addition              |
+| `+`      | numeric addition or string concatenation |
 | `-`      | subtraction           |
 | `*`      | multiplication        |
 | `/`      | integer division      |
@@ -476,6 +488,9 @@ program abnormally. The otherwise-overflowing expression
 `-2147483648 / -1` evaluates to `-2147483648`.
 
 Arithmetic operators require both operands to have the same numeric type.
+The `+` operator also accepts two `String` operands and concatenates them;
+this is the only non-numeric arithmetic operation. String concatenation
+produces a `String`.
 Operations on `short` produce `short`; operations on `int` produce `int`;
 operations on `long` produce `long`.
 Comparisons produce `boolean`. Logical operators require `boolean` operands.
