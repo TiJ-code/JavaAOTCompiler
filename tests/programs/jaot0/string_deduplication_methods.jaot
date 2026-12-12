@@ -1,0 +1,15 @@
+class Main {
+    static String first() {
+        return "shared";
+    }
+
+    static String second() {
+        return "shared";
+    }
+
+    static void main() {
+        printBool(first() == second());
+        printString(first());
+        printString(second());
+    }
+}

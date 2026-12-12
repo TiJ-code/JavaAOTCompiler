@@ -1,11 +1,24 @@
 class Main {
+    static String first() {
+        return "";
+    }
+
+    static String second() {
+        return "";
+    }
+
+    static String escapedFirst() {
+        return "line\nvalue";
+    }
+
+    static String escapedSecond() {
+        return "line\nvalue";
+    }
+
     static void main() {
-        String first = "same";
-        String second = "same";
-
-        String different = "same\0";
-
-        printBool(first == second);
-        printBool(first == different);
+        printBool(first() == second());
+        printBool(escapedFirst() == escapedSecond());
+        printString(first());
+        printString(escapedFirst());
     }
 }

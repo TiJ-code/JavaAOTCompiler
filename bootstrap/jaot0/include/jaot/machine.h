@@ -100,6 +100,20 @@ namespace JAOT {
         }
     };
 
+    struct StringLabel {
+        std::string label;
+        bool isNew;
+    };
+
+    class StringPool {
+    private:
+        std::unordered_map<std::string, std::string> labels_;
+        std::size_t nextLabel_ = 0;
+
+    public:
+        StringLabel intern(std::string_view value);
+    };
+
     class Machine {
     private:
         void emitCallInstruction(std::string_view symbol) const;
@@ -107,11 +121,10 @@ namespace JAOT {
         std::ostream &out_;
         int stackDepth_ = 0;
 
-        std::unordered_map<std::string, std::string> stringLabels_;
-        std::size_t nextStringLabel_ = 0;
+        StringPool &stringPool_;
 
     public:
-        explicit Machine(std::ostream &out);
+        Machine(std::ostream &out, StringPool &stringPool);
 
         void beginFunction(std::string_view symbol, int frameSize);
 
@@ -126,7 +139,7 @@ namespace JAOT {
         ValueLocation emitLongConstant(std::int64_t value) const;
         ValueLocation emitBooleanConstant(bool value) const;
         ValueLocation emitNull() const;
-        ValueLocation emitStringConstant(std::string_view value);
+        ValueLocation emitStringConstant(std::string_view value) const;
 
         ValueLocation loadFrameSlot(int offset, ValueKind kind) const;
 

@@ -74,7 +74,28 @@ namespace JAOT {
 
     }
 
-    Machine::Machine(std::ostream &out) : out_(out) {}
+    StringLabel StringPool::intern(std::string_view value) {
+        const std::string key(value);
+
+        const auto found = labels_.find(key);
+        if (found != labels_.end()) {
+            return StringLabel {
+                .label = found->second,
+                .isNew = false
+            };
+        }
+
+        const std::string label = ".Ljaot_string_" + std::to_string(nextLabel_++);
+
+        labels_.emplace(key, label);
+
+        return StringLabel {
+            .label = label,
+            .isNew = true
+        };
+    }
+
+    Machine::Machine(std::ostream &out, StringPool &stringPool) : out_(out), stringPool_(stringPool) {}
 
     void Machine::beginFunction(const std::string_view symbol, const int frameSize) {
         out_ << ".text\n";
@@ -134,21 +155,15 @@ namespace JAOT {
         return ValueLocation::referenceInRax();
     }
 
-    ValueLocation Machine::emitStringConstant(const std::string_view value) {
-        const std::string key(value);
+    ValueLocation Machine::emitStringConstant(const std::string_view value) const {
+        const StringLabel stringLabel = stringPool_.intern(value);
+        const std::string &base = stringLabel.label;
 
-        const auto found = stringLabels_.find(key);
-        if (found != stringLabels_.end()) {
+        if (!stringLabel.isNew) {
             out_ << ".text\n";
-            out_ << "    leaq " << found->second << "(%rip), %rax\n";
+            out_ << "    leaq " << base << "(%rip), %rax\n";
             return ValueLocation::referenceInRax();
         }
-
-        static std::size_t globalStringLabel = 0;
-        const std::string base = ".Ljaot_string_" +
-            std::to_string(globalStringLabel++);
-
-        stringLabels_.emplace(key, base);
 
         out_ << ".section .rodata\n";
         out_ << base << "_data:\n";
