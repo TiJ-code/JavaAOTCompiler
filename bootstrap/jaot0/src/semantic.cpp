@@ -8,6 +8,7 @@
 
 namespace JAOT {
     namespace {
+        const SourceFile *diagnosticSource = nullptr;
         using MethodTable = std::unordered_map<std::string, MethodSignature>;
         using Initialized = std::unordered_set<std::size_t>;
 
@@ -16,7 +17,7 @@ namespace JAOT {
         };
 
         using FieldTable =
-            std::unordered_map<std::string, std::unordered_map<std::string, FieldInfo>>;
+        std::unordered_map<std::string, std::unordered_map<std::string, FieldInfo> >;
 
         struct Symbol {
             TypeRef type;
@@ -39,7 +40,7 @@ namespace JAOT {
             signature.name = method.name;
             signature.ownerClass = ownerClass;
             signature.returnType = method.returnType;
-            for (const Parameter &parameter : method.parameters) {
+            for (const Parameter &parameter: method.parameters) {
                 signature.parameterTypes.push_back(parameter.type);
             }
             return signature;
@@ -51,9 +52,9 @@ namespace JAOT {
             const Expr &expression
         ) {
             const std::string &owner =
-                expression.calleeClass.empty()
-                    ? currentClass
-                    : expression.calleeClass;
+                    expression.calleeClass.empty()
+                        ? currentClass
+                        : expression.calleeClass;
             const auto found = methods.find(owner + "." + expression.callee);
             return found == methods.end() ? nullptr : &found->second;
         }
@@ -62,9 +63,16 @@ namespace JAOT {
             const SourceLocation location,
             const std::string &message
         ) {
-            throw std::runtime_error(
-                "semantic error at " + std::to_string(location.line) + ":" +
-                std::to_string(location.column) + ": " + message);
+            raiseDiagnostic({
+                .severity = DiagnosticsSeverity::Error,
+                .phase = DiagnosticPhase::SemanticAnalysis,
+                .span = SourceSpan::point(location.line, location.column),
+                .message = message,
+                .fileName = diagnosticSource ? diagnosticSource->name : "<input>",
+                .source = diagnosticSource ? diagnosticSource->contents : "",
+                .notes = {},
+                .help = {}
+            });
         }
 
         const Symbol *findSymbol(const Scopes &scopes, const std::string &name) {
@@ -188,7 +196,7 @@ namespace JAOT {
                         );
                     }
 
-                    return TypeRef {
+                    return TypeRef{
                         .kind = Type::Array,
                         .className = {},
                         .elementType = std::make_shared<TypeRef>(expression.arrayElementType)
@@ -228,7 +236,7 @@ namespace JAOT {
                             "field access requires a class-typed reference");
                     }
                     const FieldInfo *field =
-                        findField(fields, receiverType.className, expression.name);
+                            findField(fields, receiverType.className, expression.name);
                     if (field == nullptr) {
                         semanticError(
                             expression.location,
@@ -289,8 +297,8 @@ namespace JAOT {
                         expression.op == "*" || expression.op == "/") {
                         if (left.kind != right.kind ||
                             (left.kind != Type::Int &&
-                            left.kind != Type::Byte &&
-                            left.kind != Type::Short &&
+                             left.kind != Type::Byte &&
+                             left.kind != Type::Short &&
                              left.kind != Type::Long)) {
                             semanticError(
                                 expression.location,
@@ -304,8 +312,8 @@ namespace JAOT {
                         expression.op == ">" || expression.op == ">=") {
                         if (left.kind != right.kind ||
                             (left.kind != Type::Int &&
-                            left.kind != Type::Byte &&
-                            left.kind != Type::Short &&
+                             left.kind != Type::Byte &&
+                             left.kind != Type::Short &&
                              left.kind != Type::Long)) {
                             semanticError(
                                 expression.location,
@@ -320,23 +328,23 @@ namespace JAOT {
                         const bool rightReference = isReferenceType(right);
 
                         if (leftReference || rightReference) {
-                                if (!leftReference ||
-                                    !rightReference ||
-                                    (!isAssignable(left, right) &&
-                                     !isAssignable(right, left))) {
-                                    semanticError(
-                                        expression.location,
-                                        "equality operands must have compatible reference types (left: " +
-                                        typeName(left) + ", right: " +
-                                        typeName(right) + ")"
-                                    );
-                                }
-                        } else if (!sameType(left, right)) {
+                            if (!leftReference ||
+                                !rightReference ||
+                                (!isAssignable(left, right) &&
+                                 !isAssignable(right, left))) {
                                 semanticError(
                                     expression.location,
-                                    "equality operands must have the same value type (left: " +
-                                    typeName(left) + ", right: " + typeName(right) + ")"
+                                    "equality operands must have compatible reference types (left: " +
+                                    typeName(left) + ", right: " +
+                                    typeName(right) + ")"
                                 );
+                            }
+                        } else if (!sameType(left, right)) {
+                            semanticError(
+                                expression.location,
+                                "equality operands must have the same value type (left: " +
+                                typeName(left) + ", right: " + typeName(right) + ")"
+                            );
                         }
                         return primitiveType(Type::Boolean);
                     }
@@ -414,12 +422,12 @@ namespace JAOT {
                                 "printInt expects one argument");
                         }
                         const TypeRef argumentType = checkExpression(
-                                *expression.arguments[0],
-                                scopes,
-                                initialized,
-                                methods,
-                                fields,
-                                currentClass);
+                            *expression.arguments[0],
+                            scopes,
+                            initialized,
+                            methods,
+                            fields,
+                            currentClass);
                         if (argumentType.kind != Type::Int) {
                             semanticError(
                                 expression.arguments[0]->location,
@@ -525,12 +533,12 @@ namespace JAOT {
                             );
                         }
                         const TypeRef argumentType = checkExpression(
-                                *expression.arguments[0],
-                                scopes,
-                                initialized,
-                                methods,
-                                fields,
-                                currentClass);
+                            *expression.arguments[0],
+                            scopes,
+                            initialized,
+                            methods,
+                            fields,
+                            currentClass);
                         if (argumentType.kind != Type::Boolean) {
                             semanticError(
                                 expression.arguments[0]->location,
@@ -549,22 +557,22 @@ namespace JAOT {
                             methods, fields, currentClass);
                         if (argumentType.kind != Type::String) {
                             semanticError(expression.arguments[0]->location,
-                                "printString argument must have type String (actual: " +
-                                typeName(argumentType) + ")");
+                                          "printString argument must have type String (actual: " +
+                                          typeName(argumentType) + ")");
                         }
                         return primitiveType(Type::Void);
                     }
 
                     const MethodSignature *callee =
-                        findMethod(methods, currentClass, expression);
+                            findMethod(methods, currentClass, expression);
                     if (callee == nullptr) {
                         semanticError(
                             expression.location,
                             "unknown function: " +
                             (expression.calleeClass.empty()
-                                ? expression.callee
-                                : expression.calleeClass + "." +
-                                  expression.callee));
+                                 ? expression.callee
+                                 : expression.calleeClass + "." +
+                                   expression.callee));
                     }
 
                     if (expression.arguments.size() !=
@@ -628,8 +636,8 @@ namespace JAOT {
                 statements, std::move(flow), scopes, methods, fields,
                 method, nextSymbolId, currentClass, loopDepth);
 
-            for (const auto &[name, symbol] : scopes.back()) {
-                (void)name;
+            for (const auto &[name, symbol]: scopes.back()) {
+                (void) name;
                 flow.initialized.erase(symbol.id);
             }
             scopes.pop_back();
@@ -670,8 +678,8 @@ namespace JAOT {
 
                         if (isReferenceType(statement.declaredType)) {
                             if (!isAssignable(
-                                    initializerType,
-                                    statement.declaredType)) {
+                                initializerType,
+                                statement.declaredType)) {
                                 semanticError(
                                     statement.expression->location,
                                     "reference initializer must have type '" +
@@ -681,8 +689,8 @@ namespace JAOT {
                                 );
                             }
                         } else if (!isAssignable(
-                                       initializerType,
-                                       statement.declaredType)) {
+                            initializerType,
+                            statement.declaredType)) {
                             semanticError(
                                 statement.expression->location,
                                 "variable initializer must have type " +
@@ -697,7 +705,7 @@ namespace JAOT {
                         statement.name, Symbol{
                             statement.declaredType,
                             id
-                    });
+                        });
                     if (statement.expression) {
                         flow.initialized.insert(id);
                     }
@@ -798,8 +806,8 @@ namespace JAOT {
                                 );
                             }
                         } else if (!isAssignable(
-                                       returnType,
-                                       method.returnType)) {
+                            returnType,
+                            method.returnType)) {
                             semanticError(
                                 statement.expression->location,
                                 "return expression must have type " +
@@ -852,7 +860,7 @@ namespace JAOT {
 
                     if (thenFlow.fallsThrough && elseFlow.fallsThrough) {
                         Initialized merged;
-                        for (const std::size_t id : thenFlow.initialized) {
+                        for (const std::size_t id: thenFlow.initialized) {
                             if (elseFlow.initialized.contains(id)) {
                                 merged.insert(id);
                             }
@@ -881,7 +889,7 @@ namespace JAOT {
                             typeName(conditionType) + ")");
                     }
 
-                    (void)analyzeBlock(
+                    (void) analyzeBlock(
                         statement.body, flow, scopes, methods, fields,
                         method, nextSymbolId, currentClass, loopDepth + 1);
 
@@ -902,7 +910,7 @@ namespace JAOT {
             std::size_t &nextSymbolId,
             const std::string &currentClass,
             std::size_t loopDepth) {
-            for (const Stmt &statement : statements) {
+            for (const Stmt &statement: statements) {
                 flow = analyzeStatement(
                     statement, std::move(flow), scopes, methods, fields,
                     method, nextSymbolId, currentClass, loopDepth);
@@ -920,7 +928,7 @@ namespace JAOT {
             Flow flow;
             std::size_t nextSymbolId = 0;
 
-            for (const Parameter &parameter : method.parameters) {
+            for (const Parameter &parameter: method.parameters) {
                 if (scopes.back().contains(parameter.name)) {
                     semanticError(
                         parameter.location,
@@ -942,9 +950,9 @@ namespace JAOT {
                     method.returnType.kind == Type::Int
                         ? "int method must return a value"
                         : method.returnType.kind == Type::Long
-                        ? "long method must return a value"
-                        : "method returning " + typeName(method.returnType) +
-                          " must return a value");
+                              ? "long method must return a value"
+                              : "method returning " + typeName(method.returnType) +
+                                " must return a value");
             }
         }
     }
@@ -960,7 +968,7 @@ namespace JAOT {
         const Program &program,
         AnalysisContext &context
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
+        for (const ClassDeclaration &declaration: program.classes) {
             if (!context.classNames.insert(declaration.name).second) {
                 semanticError(
                     declaration.location,
@@ -974,8 +982,8 @@ namespace JAOT {
         const Program &program,
         const AnalysisContext &context
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
-            for (const Method &method : declaration.methods) {
+        for (const ClassDeclaration &declaration: program.classes) {
+            for (const Method &method: declaration.methods) {
                 validateDeclaredType(
                     method.returnType,
                     context.classNames,
@@ -983,7 +991,7 @@ namespace JAOT {
                     "unknown return type"
                 );
 
-                for (const Parameter &parameter : method.parameters) {
+                for (const Parameter &parameter: method.parameters) {
                     validateDeclaredType(
                         parameter.type,
                         context.classNames,
@@ -998,7 +1006,7 @@ namespace JAOT {
     void SematicAnalyzer::validateRequiredMainClass(
         const Program &program
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
+        for (const ClassDeclaration &declaration: program.classes) {
             if (declaration.name == "Main") {
                 return;
             }
@@ -1013,10 +1021,10 @@ namespace JAOT {
         const Program &program,
         AnalysisContext &context
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
+        for (const ClassDeclaration &declaration: program.classes) {
             std::unordered_set<std::string> fieldNames;
 
-            for (const Field &field : declaration.fields) {
+            for (const Field &field: declaration.fields) {
                 if (!fieldNames.insert(field.name).second) {
                     semanticError(
                         field.location,
@@ -1042,8 +1050,8 @@ namespace JAOT {
         const Program &program,
         AnalysisContext &context
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
-            for (const Method &method : declaration.methods) {
+        for (const ClassDeclaration &declaration: program.classes) {
+            for (const Method &method: declaration.methods) {
                 if (method.name == "printInt" ||
                     method.name == "printShort" ||
                     method.name == "printLong" ||
@@ -1057,8 +1065,8 @@ namespace JAOT {
                 }
 
                 if (!context.methods.emplace(
-                        declaration.name + "." + method.name,
-                        signatureOf(declaration.name, method)).second) {
+                    declaration.name + "." + method.name,
+                    signatureOf(declaration.name, method)).second) {
                     semanticError(
                         method.location,
                         "duplicate method: " + declaration.name + "." +
@@ -1095,8 +1103,8 @@ namespace JAOT {
         const Program &program,
         const AnalysisContext &context
     ) {
-        for (const ClassDeclaration &declaration : program.classes) {
-            for (const Method &method : declaration.methods) {
+        for (const ClassDeclaration &declaration: program.classes) {
+            for (const Method &method: declaration.methods) {
                 checkMethod(
                     method, context.methods, context.fields,
                     declaration.name);
@@ -1104,7 +1112,8 @@ namespace JAOT {
         }
     }
 
-    void SematicAnalyzer::analyze(const Program &program) {
+    void SematicAnalyzer::analyze(const Program &program, const SourceFile &sourceFile) {
+        diagnosticSource = &sourceFile;
         AnalysisContext context;
 
         collectClassNames(program, context);

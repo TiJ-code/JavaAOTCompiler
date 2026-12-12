@@ -1,6 +1,7 @@
 #pragma once
 
 #include "jaot/token.h"
+#include "jaot/diagnostics.h"
 
 #include <string>
 #include <vector>
@@ -8,12 +9,12 @@
 namespace JAOT {
     class Lexer {
     public:
-        explicit Lexer(std::string source);
+        explicit Lexer(SourceFile sourceFile);
 
         std::vector<Token> lex();
 
     private:
-        char peek() const;
+        [[nodiscard]] char peek() const;
 
         char advance();
 
@@ -32,6 +33,7 @@ namespace JAOT {
         void error(const std::string &message) const;
 
         std::string source_;
+        SourceFile sourceFile_;
 
         std::size_t offset_ = 0;
         std::size_t line_ = 1;

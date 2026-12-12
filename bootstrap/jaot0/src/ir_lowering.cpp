@@ -13,8 +13,9 @@
 
 namespace JAOT {
     namespace {
+        const SourceFile *diagnosticSource = nullptr;
         using MethodReturnTypes = std::unordered_map<std::string, MethodSignature>;
-        using ClassFields = std::unordered_map<std::string, std::vector<IR::Field>>;
+        using ClassFields = std::unordered_map<std::string, std::vector<IR::Field> >;
 
         TypeRef runtimePrintParameterType(const std::string &name) {
             if (name == "printInt") return primitiveType(Type::Int);
@@ -27,7 +28,16 @@ namespace JAOT {
         }
 
         [[noreturn]] void loweringError(const std::string &message) {
-            throw std::runtime_error("IR lowering error: " + message);
+            raiseDiagnostic({
+                .severity = DiagnosticsSeverity::Error,
+                .phase = DiagnosticPhase::IRLowering,
+                .span = SourceSpan::point(1, 1),
+                .message = message,
+                .fileName = diagnosticSource ? diagnosticSource->name : "<input>",
+                .source = diagnosticSource ? diagnosticSource->contents : "",
+                .notes = {},
+                .help = {}
+            });
         }
 
         class MethodLowerer {
@@ -48,17 +58,17 @@ namespace JAOT {
                 result_.signature.name = method.name;
                 result_.signature.ownerClass = currentClass_;
                 result_.signature.returnType = method.returnType;
-                for (const Parameter &parameter : method.parameters) {
+                for (const Parameter &parameter: method.parameters) {
                     result_.signature.parameterTypes.push_back(parameter.type);
                 }
                 scopes_.emplace_back();
 
-                for (const Parameter &parameter : method.parameters) {
+                for (const Parameter &parameter: method.parameters) {
                     const IR::LocalId id =
-                        addLocal(
-                            parameter.name,
-                            parameter.type,
-                            true);
+                            addLocal(
+                                parameter.name,
+                                parameter.type,
+                                true);
                     result_.parameters.push_back(id);
                 }
 
@@ -91,7 +101,7 @@ namespace JAOT {
                         result_.signature.name);
                 }
                 const auto id =
-                    static_cast<IR::BlockId>(result_.blocks.size());
+                        static_cast<IR::BlockId>(result_.blocks.size());
                 IR::BasicBlock basicBlock;
                 basicBlock.id = id;
                 result_.blocks.push_back(std::move(basicBlock));
@@ -122,7 +132,7 @@ namespace JAOT {
                 }
 
                 const auto id =
-                    static_cast<IR::LocalId>(result_.locals.size());
+                        static_cast<IR::LocalId>(result_.locals.size());
 
                 scopes_.back().emplace(name, id);
                 result_.locals.push_back({
@@ -257,7 +267,7 @@ namespace JAOT {
 
                         lowered->elementType = expression.arrayElementType;
                         lowered->elementSize =
-                            typeSize(expression.arrayElementType);
+                                typeSize(expression.arrayElementType);
                         lowered->type = TypeRef{
                             .kind = Type::Array,
                             .className = {},
@@ -289,7 +299,7 @@ namespace JAOT {
                         }
 
                         const auto classFields =
-                            classFields_.find(lowered->left->type.className);
+                                classFields_.find(lowered->left->type.className);
 
                         if (classFields == classFields_.end()) {
                             loweringError(
@@ -300,7 +310,7 @@ namespace JAOT {
                         const auto field = std::ranges::find_if(
                             classFields->second,
                             [&expression](const IR::Field &candidate) {
-                                 return candidate.name == expression.name;
+                                return candidate.name == expression.name;
                             }
                         );
 
@@ -327,9 +337,9 @@ namespace JAOT {
 
                         lowered->kind = IR::ExprKind::ArrayAccess;
                         lowered->left =
-                            lowerExpression(*expression.left);
+                                lowerExpression(*expression.left);
                         lowered->right =
-                            lowerExpression(*expression.right);
+                                lowerExpression(*expression.right);
 
                         if (lowered->left->type.kind != Type::Array ||
                             !lowered->left->type.elementType) {
@@ -345,7 +355,7 @@ namespace JAOT {
                         }
 
                         lowered->type =
-                            *lowered->left->type.elementType;
+                                *lowered->left->type.elementType;
                         lowered->elementType = lowered->type;
                         lowered->elementSize = typeSize(lowered->type);
                         return lowered;
@@ -359,11 +369,11 @@ namespace JAOT {
                         if (expression.op == "+" || expression.op == "-" ||
                             expression.op == "*" || expression.op == "/") {
                             if (lowered->left->type.kind !=
-                                    lowered->right->type.kind ||
+                                lowered->right->type.kind ||
                                 (lowered->left->type.kind != Type::Int &&
                                  lowered->left->type.kind != Type::Byte &&
                                  lowered->left->type.kind != Type::Short &&
-                                lowered->left->type.kind != Type::Long)) {
+                                 lowered->left->type.kind != Type::Long)) {
                                 loweringError(
                                     "arithmetic operators require matching numeric operands");
                             }
@@ -374,10 +384,10 @@ namespace JAOT {
                         }
 
                         lowered->type =
-                            expression.op == "+" || expression.op == "-" ||
-                            expression.op == "*" || expression.op == "/"
-                                ? primitiveType(lowered->left->type.kind)
-                                : primitiveType(Type::Boolean);
+                                expression.op == "+" || expression.op == "-" ||
+                                expression.op == "*" || expression.op == "/"
+                                    ? primitiveType(lowered->left->type.kind)
+                                    : primitiveType(Type::Boolean);
                         return lowered;
 
                     case ExprKind::Unary:
@@ -415,11 +425,11 @@ namespace JAOT {
 
                             if (!expression.calleeClass.empty()) {
                                 const auto receiver =
-                                    findLocalIfPresent(expression.calleeClass);
+                                        findLocalIfPresent(expression.calleeClass);
 
                                 if (receiver) {
                                     const TypeRef receiverType =
-                                        localType(*receiver);
+                                            localType(*receiver);
                                     if (receiverType.kind != Type::Reference) {
                                         loweringError(
                                             "call receiver is not a reference");
@@ -427,15 +437,15 @@ namespace JAOT {
 
                                     owner = receiverType.className;
                                     lowered->receiver =
-                                        std::make_unique<IR::Expr>();
+                                            std::make_unique<IR::Expr>();
                                     lowered->receiver->kind =
-                                        IR::ExprKind::Local;
+                                            IR::ExprKind::Local;
                                     lowered->receiver->local = *receiver;
                                     lowered->receiver->type = receiverType;
                                     lowered->receiver->className =
-                                        receiverType.className;
+                                            receiverType.className;
                                 } else if (!classNames_.contains(
-                                               expression.calleeClass)) {
+                                    expression.calleeClass)) {
                                     loweringError(
                                         "unknown call receiver: " +
                                         expression.calleeClass);
@@ -445,7 +455,7 @@ namespace JAOT {
                             }
 
                             const auto found =
-                                returnTypes_.find(owner + "." + expression.callee);
+                                    returnTypes_.find(owner + "." + expression.callee);
                             if (found == returnTypes_.end()) {
                                 loweringError(
                                     "unresolved function: " +
@@ -455,7 +465,7 @@ namespace JAOT {
                             lowered->callee = found->second;
                         }
 
-                        for (const auto &argument : expression.arguments) {
+                        for (const auto &argument: expression.arguments) {
                             lowered->arguments.push_back(
                                 lowerExpression(*argument));
                         }
@@ -464,7 +474,7 @@ namespace JAOT {
 
                         if (lowered->callee.ownerClass != "<runtime>" &&
                             lowered->arguments.size() !=
-                                lowered->callee.parameterTypes.size()) {
+                            lowered->callee.parameterTypes.size()) {
                             loweringError(
                                 "wrong argument count for " +
                                 lowered->callee.ownerClass + "." +
@@ -479,7 +489,7 @@ namespace JAOT {
                                     lowered->arguments[i]->type,
                                     lowered->callee.parameterTypes[i],
                                     lowered->callee.ownerClass + "." +
-                                        lowered->callee.name);
+                                    lowered->callee.name);
                             }
                         } else {
                             requireAssignable(
@@ -509,7 +519,7 @@ namespace JAOT {
             }
 
             void lowerStatements(const std::vector<Stmt> &statements) {
-                for (const Stmt &statement : statements) {
+                for (const Stmt &statement: statements) {
                     if (!currentBlock_) {
                         return;
                     }
@@ -562,10 +572,10 @@ namespace JAOT {
                         if (statement.assignmentTarget) {
                             IR::Statement assignment;
                             assignment.kind =
-                                statement.assignmentTarget->kind ==
+                                    statement.assignmentTarget->kind ==
                                     ExprKind::ArrayAccess
-                                    ? IR::StatementKind::AssignArray
-                                    : IR::StatementKind::AssignField;
+                                        ? IR::StatementKind::AssignArray
+                                        : IR::StatementKind::AssignField;
                             assignment.location = statement.location;
                             assignment.targetExpression = lowerExpression(*statement.assignmentTarget);
                             assignment.expression = lowerExpression(*statement.expression);
@@ -601,12 +611,12 @@ namespace JAOT {
 
                     case StmtKind::Return: {
                         IR::Terminator &terminator =
-                            block(*currentBlock_).terminator;
+                                block(*currentBlock_).terminator;
                         terminator.kind = IR::TerminatorKind::Return;
                         terminator.location = statement.location;
                         if (statement.expression) {
                             terminator.expression =
-                                lowerExpression(*statement.expression);
+                                    lowerExpression(*statement.expression);
                             requireAssignable(
                                 terminator.expression->type,
                                 result_.signature.returnType,
@@ -623,11 +633,11 @@ namespace JAOT {
                         }
 
                         block(*currentBlock_).terminator.kind =
-                            IR::TerminatorKind::Jump;
+                                IR::TerminatorKind::Jump;
                         block(*currentBlock_).terminator.location =
-                            statement.location;
+                                statement.location;
                         block(*currentBlock_).terminator.target =
-                            breakTargets_.back();
+                                breakTargets_.back();
                         currentBlock_.reset();
                         return;
 
@@ -638,11 +648,11 @@ namespace JAOT {
                         }
 
                         block(*currentBlock_).terminator.kind =
-                            IR::TerminatorKind::Jump;
+                                IR::TerminatorKind::Jump;
                         block(*currentBlock_).terminator.location =
-                            statement.location;
+                                statement.location;
                         block(*currentBlock_).terminator.target =
-                            continueTargets_.back();
+                                continueTargets_.back();
                         currentBlock_.reset();
                         return;
 
@@ -653,13 +663,13 @@ namespace JAOT {
                     case StmtKind::If: {
                         const IR::BlockId thenId = newBlock();
                         const IR::BlockId elseId =
-                            statement.hasElse ? newBlock() : 0;
+                                statement.hasElse ? newBlock() : 0;
                         const IR::BlockId mergeId = newBlock();
                         const IR::BlockId falseId =
-                            statement.hasElse ? elseId : mergeId;
+                                statement.hasElse ? elseId : mergeId;
 
                         IR::Terminator &branch =
-                            block(*currentBlock_).terminator;
+                                block(*currentBlock_).terminator;
                         branch.kind = IR::TerminatorKind::Branch;
                         branch.location = statement.location;
                         branch.condition = lowerExpression(*statement.condition);
@@ -671,7 +681,7 @@ namespace JAOT {
                         const bool thenFallsThrough = currentBlock_.has_value();
                         if (thenFallsThrough) {
                             IR::Terminator &jump =
-                                block(*currentBlock_).terminator;
+                                    block(*currentBlock_).terminator;
                             jump.kind = IR::TerminatorKind::Jump;
                             jump.target = mergeId;
                         }
@@ -683,7 +693,7 @@ namespace JAOT {
                             elseFallsThrough = currentBlock_.has_value();
                             if (elseFallsThrough) {
                                 IR::Terminator &jump =
-                                    block(*currentBlock_).terminator;
+                                        block(*currentBlock_).terminator;
                                 jump.kind = IR::TerminatorKind::Jump;
                                 jump.target = mergeId;
                             }
@@ -744,35 +754,40 @@ namespace JAOT {
             const ClassFields &classFields_;
             const std::string &currentClass_;
             IR::Method result_;
-            std::vector<std::unordered_map<std::string, IR::LocalId>> scopes_;
+            std::vector<std::unordered_map<std::string, IR::LocalId> > scopes_;
             std::optional<IR::BlockId> currentBlock_;
             std::vector<IR::BlockId> breakTargets_;
             std::vector<IR::BlockId> continueTargets_;
         };
     }
 
-    IR::Program IrLowerer::lower(const Program &program) const {
+    IR::Program IrLowerer::lower(
+        const Program &program,
+        const SourceFile &sourceFile
+    ) const {
+        diagnosticSource = &sourceFile;
         MethodReturnTypes returnTypes;
         std::unordered_set<std::string> classNames;
         ClassFields classFields;
         std::size_t methodCount = 0;
 
-        for (const ClassDeclaration &declaration : program.classes) {
+        for (const ClassDeclaration &declaration: program.classes) {
             classNames.insert(declaration.name);
             methodCount += declaration.methods.size();
 
-            for (const Method &method : declaration.methods) {
+            for (const Method &method: declaration.methods) {
                 MethodSignature signature{
                     .name = method.name,
                     .ownerClass = declaration.name,
                     .returnType = method.returnType,
-                    .parameterTypes = {}};
-                for (const Parameter &parameter : method.parameters) {
+                    .parameterTypes = {}
+                };
+                for (const Parameter &parameter: method.parameters) {
                     signature.parameterTypes.push_back(parameter.type);
                 }
                 if (!returnTypes.emplace(
-                        declaration.name + "." + method.name,
-                        std::move(signature)).second) {
+                    declaration.name + "." + method.name,
+                    std::move(signature)).second) {
                     loweringError("duplicate method: " + method.name);
                 }
             }
@@ -781,28 +796,28 @@ namespace JAOT {
         IR::Program result;
         result.classes.reserve(program.classes.size());
 
-        for (const ClassDeclaration &declaration : program.classes) {
+        for (const ClassDeclaration &declaration: program.classes) {
             IR::Class irClass;
             irClass.name = declaration.name;
             irClass.fields.reserve(declaration.fields.size());
 
             std::size_t offset = 0;
 
-            for (const Field &field : declaration.fields) {
+            for (const Field &field: declaration.fields) {
                 irClass.fields.push_back({
                     .name = field.name,
                     .type = field.type,
                     .offset = offset,
                     .size = field.type.kind == Type::Char ||
-                        field.type.kind == Type::Byte
-                        ? std::size_t{1}
-                        : field.type.kind == Type::Short
-                        ? std::size_t{2}
-                        : field.type.kind == Type::Reference ||
-                            field.type.kind == Type::Array ||
-                            field.type.kind == Type::Long
-                        ? std::size_t{8}
-                        : std::size_t{4}
+                            field.type.kind == Type::Byte
+                                ? std::size_t{1}
+                                : field.type.kind == Type::Short
+                                      ? std::size_t{2}
+                                      : field.type.kind == Type::Reference ||
+                                        field.type.kind == Type::Array ||
+                                        field.type.kind == Type::Long
+                                            ? std::size_t{8}
+                                            : std::size_t{4}
                 });
                 offset += irClass.fields.back().size;
             }
@@ -814,8 +829,8 @@ namespace JAOT {
 
         result.methods.reserve(methodCount);
 
-        for (const ClassDeclaration &declaration : program.classes) {
-            for (const Method &method : declaration.methods) {
+        for (const ClassDeclaration &declaration: program.classes) {
+            for (const Method &method: declaration.methods) {
                 MethodLowerer lowerer(
                     returnTypes, classNames, classFields, declaration.name);
                 result.methods.push_back(lowerer.lower(method));

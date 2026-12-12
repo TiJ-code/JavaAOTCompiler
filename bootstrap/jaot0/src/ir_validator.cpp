@@ -6,8 +6,19 @@
 
 namespace JAOT {
     namespace {
+        const SourceFile *diagnosticSource = nullptr;
+
         [[noreturn]] void invalid(const std::string &message) {
-            throw std::runtime_error("invalid IR: " + message);
+            raiseDiagnostic({
+                .severity = DiagnosticsSeverity::Error,
+                .phase = DiagnosticPhase::IRValidation,
+                .span = SourceSpan::point(1, 1),
+                .message = message,
+                .fileName = diagnosticSource ? diagnosticSource->name : "<input>",
+                .source = diagnosticSource ? diagnosticSource->contents : "",
+                .notes = {},
+                .help = {}
+            });
         }
 
         void validateExpression(
@@ -144,7 +155,7 @@ namespace JAOT {
                     const auto field = std::ranges::find_if(
                         classFound->second.fields,
                         [&](const IR::Field &candidate) {
-                             return candidate.offset == expression.fieldOffset;
+                            return candidate.offset == expression.fieldOffset;
                         }
                     );
 
@@ -187,9 +198,9 @@ namespace JAOT {
                     }
 
                     if (!sameType(
-                            expression.type,
-                            *expression.left->type.elementType
-                        )) {
+                        expression.type,
+                        *expression.left->type.elementType
+                    )) {
                         invalid("array access has incorrect element type");
                     }
 
@@ -231,7 +242,7 @@ namespace JAOT {
                 }
 
                 case IR::ExprKind::Call: {
-                    for (const auto &argument : expression.arguments) {
+                    for (const auto &argument: expression.arguments) {
                         validateExpression(*argument, locals, classes, methods);
                     }
 
@@ -275,17 +286,18 @@ namespace JAOT {
         }
     }
 
-    void IrValidator::validate(const IR::Program &program) {
+    void IrValidator::validate(const IR::Program &program, const SourceFile &sourceFile) {
+        diagnosticSource = &sourceFile;
         std::unordered_map<std::string, IR::Class> classes;
         std::unordered_map<std::string, MethodSignature> methods;
 
-        for (const IR::Class &classDeclaration : program.classes) {
+        for (const IR::Class &classDeclaration: program.classes) {
             if (!classes.emplace(classDeclaration.name, classDeclaration).second) {
                 invalid("duplicate class " + classDeclaration.name);
             }
 
             std::size_t expectedSize = 0;
-            for (const IR::Field &field : classDeclaration.fields) {
+            for (const IR::Field &field: classDeclaration.fields) {
                 if (
                     field.size != 1 &&
                     field.size != 2 &&
@@ -302,7 +314,7 @@ namespace JAOT {
             }
         }
 
-        for (const IR::Method &method : program.methods) {
+        for (const IR::Method &method: program.methods) {
             const std::string key = method.signature.ownerClass + "." + method.signature.name;
 
             if (!methods.emplace(key, method.signature).second) {
@@ -311,13 +323,13 @@ namespace JAOT {
 
             std::unordered_map<IR::LocalId, TypeRef> locals;
 
-            for (const IR::Local &local : method.locals) {
+            for (const IR::Local &local: method.locals) {
                 if (!locals.emplace(local.id, local.type).second) {
                     invalid("duplicate local id");
                 }
             }
 
-            for (IR::LocalId parameter : method.parameters) {
+            for (IR::LocalId parameter: method.parameters) {
                 if (!locals.contains(parameter)) {
                     invalid("method parameter references unknown local");
                 }
@@ -325,7 +337,7 @@ namespace JAOT {
 
             std::unordered_set<IR::BlockId> blockIds;
 
-            for (const IR::BasicBlock &block : method.blocks) {
+            for (const IR::BasicBlock &block: method.blocks) {
                 if (!blockIds.insert(block.id).second) {
                     invalid("duplicate basic block id");
                 }
@@ -362,7 +374,7 @@ namespace JAOT {
                         break;
                 }
 
-                for (const IR::Statement &statement : block.statements) {
+                for (const IR::Statement &statement: block.statements) {
                     if (statement.expression) {
                         validateExpression(*statement.expression, locals, classes, methods);
                     }
@@ -379,9 +391,9 @@ namespace JAOT {
                         }
 
                         if (!isAssignable(
-                                statement.expression->type,
-                                statement.targetExpression->type
-                            )) {
+                            statement.expression->type,
+                            statement.targetExpression->type
+                        )) {
                             invalid("array assignment type does not match");
                         }
                     }

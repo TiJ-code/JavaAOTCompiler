@@ -21,16 +21,16 @@ namespace JAOT {
 
                 const unsigned long long magnitude = std::stoull(digits);
                 const auto maxPositive = isByte
-                    ? static_cast<unsigned long long>(
-                        std::numeric_limits<int8_t>::max())
-                    : isShort
-                    ? static_cast<unsigned long long>(
-                        std::numeric_limits<int16_t>::max())
-                    : isLong
-                    ? static_cast<unsigned long long>(
-                        std::numeric_limits<int64_t>::max())
-                    : static_cast<unsigned long long>(
-                        std::numeric_limits<int32_t>::max());
+                                             ? static_cast<unsigned long long>(
+                                                 std::numeric_limits<int8_t>::max())
+                                             : isShort
+                                                   ? static_cast<unsigned long long>(
+                                                       std::numeric_limits<int16_t>::max())
+                                                   : isLong
+                                                         ? static_cast<unsigned long long>(
+                                                             std::numeric_limits<int64_t>::max())
+                                                         : static_cast<unsigned long long>(
+                                                             std::numeric_limits<int32_t>::max());
                 const auto maxNegativeMagnitude = maxPositive + 1;
 
                 if (magnitude > (negative ? maxNegativeMagnitude : maxPositive)) {
@@ -41,25 +41,23 @@ namespace JAOT {
                     (isByte || isShort || isLong) &&
                     magnitude == maxNegativeMagnitude) {
                     return isByte
-                        ? std::numeric_limits<int8_t>::min()
-                        : isShort
-                        ? std::numeric_limits<int16_t>::min()
-                        : std::numeric_limits<int64_t>::min();
+                               ? std::numeric_limits<int8_t>::min()
+                               : isShort
+                                     ? std::numeric_limits<int16_t>::min()
+                                     : std::numeric_limits<int64_t>::min();
                 }
 
                 const auto value = static_cast<int64_t>(magnitude);
                 return negative ? -value : value;
             } catch (const std::exception &) {
                 throw std::runtime_error(
-                    "parser error at " + std::to_string(token.line) + ":" +
-                    std::to_string(token.column) +
-                    (isByte
-                        ? ": byte integer literal out of 8-bit range"
+                    isByte
+                        ? "byte integer literal out of 8-bit range"
                         : isShort
-                        ? ": short integer literal out of 16-bit range"
-                        : isLong
-                        ? ": long integer literal out of 64-bit range"
-                        : ": integer literal out of 32-bit range"));
+                              ? "short integer literal out of 16-bit range"
+                              : isLong
+                                    ? "long integer literal out of 64-bit range"
+                                    : "integer literal out of 32-bit range");
             }
         }
     }
@@ -171,12 +169,12 @@ namespace JAOT {
 
                 auto expression = std::make_unique<Expr>();
                 expression->kind = token.kind == TokenKind::ByteInteger
-                    ? ExprKind::ByteInteger
-                    : token.kind == TokenKind::ShortInteger
-                    ? ExprKind::ShortInteger
-                    : token.kind == TokenKind::LongInteger
-                    ? ExprKind::LongInteger
-                    : ExprKind::Integer;
+                                       ? ExprKind::ByteInteger
+                                       : token.kind == TokenKind::ShortInteger
+                                             ? ExprKind::ShortInteger
+                                             : token.kind == TokenKind::LongInteger
+                                                   ? ExprKind::LongInteger
+                                                   : ExprKind::Integer;
                 expression->integer = parseLiteral(token, true);
                 expression->location = {
                     .line = minusToken.line,
@@ -253,7 +251,7 @@ namespace JAOT {
                 if (allocatedType.type.kind != Type::Reference ||
                     allocatedType.type.className.empty()) {
                     error("object allocation requires a class type");
-                    }
+                }
 
                 consume(
                     TokenKind::RParen,
@@ -271,7 +269,7 @@ namespace JAOT {
                 if (allocatedType.type.kind == Type::Array ||
                     allocatedType.type.kind == Type::Void) {
                     error("invalid array element type");
-                    }
+                }
 
                 auto length = parseExpression();
 
@@ -312,7 +310,7 @@ namespace JAOT {
                 consume(TokenKind::RParen, "expected ')' after arguments");
             } else if (match(TokenKind::Dot)) {
                 const Token method =
-                    consume(TokenKind::Identifier, "expected method name after class name");
+                        consume(TokenKind::Identifier, "expected method name after class name");
 
                 if (match(TokenKind::LParen)) {
                     expression = std::make_unique<Expr>();
@@ -320,7 +318,8 @@ namespace JAOT {
                     expression->callee = method.text;
                     expression->calleeClass = identifier.text;
                     expression->location = {
-                        identifier.line, identifier.column};
+                        identifier.line, identifier.column
+                    };
 
                     if (!check(TokenKind::RParen)) {
                         while (true) {
@@ -337,7 +336,8 @@ namespace JAOT {
                     receiver->kind = ExprKind::Variable;
                     receiver->name = identifier.text;
                     receiver->location = {
-                        identifier.line, identifier.column};
+                        identifier.line, identifier.column
+                    };
 
                     expression = std::make_unique<Expr>();
                     expression->kind = ExprKind::FieldAccess;
@@ -368,7 +368,7 @@ namespace JAOT {
         while (true) {
             if (match(TokenKind::Dot)) {
                 const Token field =
-                    consume(TokenKind::Identifier, "expected field name after '.'");
+                        consume(TokenKind::Identifier, "expected field name after '.'");
 
                 auto access = std::make_unique<Expr>();
                 access->kind = ExprKind::FieldAccess;

@@ -43,8 +43,12 @@ int main() {
             }
         )";
 
-        JAOT::Lexer lexer(source);
-        JAOT::Parser parser(lexer.lex());
+        const JAOT::SourceFile sourceFile{
+            .name = "<test>",
+            .contents = source
+        };
+        JAOT::Lexer lexer(sourceFile);
+        JAOT::Parser parser(lexer.lex(), sourceFile);
         const JAOT::Program ast = parser.parse();
 
         require(ast.classes.size() == 3,
@@ -80,7 +84,7 @@ int main() {
             "Link should have a Node reference field");
 
         JAOT::IrLowerer lowerer;
-        const JAOT::IR::Program &ir = lowerer.lower(ast);
+        const JAOT::IR::Program ir = lowerer.lower(ast, sourceFile);
 
         require(ir.classes.size() == 3,
     "expected three IR classes");
@@ -235,8 +239,15 @@ int main() {
             }
         )";
 
-        JAOT::Lexer objectExpressionLexer(objectExpressionSource);
-        JAOT::Parser objectExpressionParser(objectExpressionLexer.lex());
+        const JAOT::SourceFile objectExpressionFile{
+            .name = "<object-expression-test>",
+            .contents = objectExpressionSource
+        };
+        JAOT::Lexer objectExpressionLexer(objectExpressionFile);
+        JAOT::Parser objectExpressionParser(
+            objectExpressionLexer.lex(),
+            objectExpressionFile
+        );
         const JAOT::Program objectExpressionAst = objectExpressionParser.parse();
 
         require(objectExpressionAst.classes.size() == 2,

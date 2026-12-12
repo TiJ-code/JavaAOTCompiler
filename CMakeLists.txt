@@ -32,6 +32,7 @@ target_sources(jaot0
         bootstrap/jaot0/src/machine.cpp
         bootstrap/jaot0/src/runtime_codegen.cpp
         bootstrap/jaot0/src/semantic.cpp
+        bootstrap/jaot0/src/diagnostics.cpp
 )
 
 target_include_directories(jaot0
@@ -55,6 +56,7 @@ add_executable(jaot0_ir_lowering_test
         bootstrap/jaot0/src/parser_statement.cpp
         bootstrap/jaot0/src/parser_expression.cpp
         bootstrap/jaot0/src/ir_lowering.cpp
+        bootstrap/jaot0/src/diagnostics.cpp
 )
 
 target_include_directories(jaot0_ir_lowering_test

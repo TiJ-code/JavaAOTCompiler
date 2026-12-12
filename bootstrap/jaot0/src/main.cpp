@@ -11,18 +11,19 @@
 
 #include "jaot/ir_validator.h"
 #include "jaot/semantic.h"
+#include "jaot/diagnostics.h"
 
 namespace {
     void printHelp() {
         std::cout
-            << "jaot0 - JAOT stage 0 bootstrap compiler\n"
-            << "\n"
-            << "usage: jaot0 <input.jaot> [-S] [-o output.s]\n"
-            << "\n"
-            << "options:\n"
-            << "   -S           emit x86-64 assembly\n"
-            << "   -o <file>    write output to file\n"
-            << "   --help       show this message\n";
+                << "jaot0 - JAOT stage 0 bootstrap compiler\n"
+                << "\n"
+                << "usage: jaot0 <input.jaot> [-S] [-o output.s]\n"
+                << "\n"
+                << "options:\n"
+                << "   -S           emit x86-64 assembly\n"
+                << "   -o <file>    write output to file\n"
+                << "   --help       show this message\n";
     }
 
     std::string readFile(const std::string &path) {
@@ -39,8 +40,7 @@ namespace {
     }
 }
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
     try {
         if (argc == 1) {
             printHelp();
@@ -93,21 +93,24 @@ int main(int argc, char **argv)
             throw std::runtime_error("stage 0 currently emits assembly only; use -S");
         }
 
-        const std::string source = readFile(inputPath);
+        JAOT::SourceFile sourceFile{
+            .name = inputPath,
+            .contents = readFile(inputPath)
+        };
 
-        JAOT::Lexer lexer(source);
+        JAOT::Lexer lexer(sourceFile);
         const auto tokens = lexer.lex();
 
-        JAOT::Parser parser(tokens);
+        JAOT::Parser parser(tokens, sourceFile);
         const auto program = parser.parse();
 
         JAOT::SematicAnalyzer sematicAnalyzer;
-        sematicAnalyzer.analyze(program);
+        sematicAnalyzer.analyze(program, sourceFile);
 
         JAOT::IrLowerer irLowerer;
-        const JAOT::IR::Program irProgram = irLowerer.lower(program);
+        const JAOT::IR::Program irProgram = irLowerer.lower(program, sourceFile);
 
-        JAOT::IrValidator::validate(irProgram);
+        JAOT::IrValidator::validate(irProgram, sourceFile);
 
         if (outputPath.empty()) {
             outputPath = inputPath + ".s";
@@ -123,16 +126,19 @@ int main(int argc, char **argv)
         generator.generate(irProgram, output);
 
         std::cout
-            << "wrote "
-            << outputPath
-            << "\n";
+                << "wrote "
+                << outputPath
+                << "\n";
 
         return 0;
+    } catch (const JAOT::DiagnosticException &error) {
+        std::cerr << error.what();
+        return 1;
     } catch (const std::exception &error) {
         std::cerr
-            << "jaot0: "
-            << error.what()
-            << "\n";
+                << "jaot0: internal compiler error: "
+                << error.what()
+                << "\n";
 
         return 1;
     }

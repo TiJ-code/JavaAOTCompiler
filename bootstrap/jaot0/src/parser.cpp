@@ -1,10 +1,33 @@
 #include "jaot/parser.h"
 
-#include <stdexcept>
 #include <utility>
 
 namespace JAOT {
-    Parser::Parser(std::vector<Token> tokens) : tokens_(std::move(tokens)) {
+    namespace {
+        [[noreturn]] void parserError(
+            const SourceFile &sourceFile,
+            const SourceSpan span,
+            std::string message,
+            std::string help = {}
+        ) {
+            raiseDiagnostic({
+                .severity = DiagnosticsSeverity::Error,
+                .phase = DiagnosticPhase::Parsing,
+                .span = span,
+                .message = std::move(message),
+                .fileName = sourceFile.name,
+                .source = sourceFile.contents,
+                .notes = {},
+                .help = std::move(help)
+            });
+        }
+    }
+
+    Parser::Parser(
+        std::vector<Token> tokens,
+        SourceFile sourceFile
+    ) : tokens_(std::move(tokens)),
+        sourceFile_(std::move(sourceFile)) {
     }
 
     const Token &Parser::current() const { return tokens_[index_]; }
@@ -33,14 +56,17 @@ namespace JAOT {
     void Parser::error(const std::string &message) const {
         const auto &token = current();
 
-        throw std::runtime_error("parser error at " + std::to_string(token.line) +
-                                 ":" + std::to_string(token.column) + ": " + message);
+        parserError(
+            sourceFile_,
+            SourceSpan::point(token.line, token.column),
+            message
+        );
     }
 
     ParsedType Parser::parseType(const bool allowVoid) {
         const Token &token = current();
 
-        TypeRef type {
+        TypeRef type{
             .kind = Type::Int,
             .className = {},
             .elementType = nullptr
@@ -101,7 +127,7 @@ namespace JAOT {
             type = arrayType(std::move(type));
         }
 
-        return ParsedType {
+        return ParsedType{
             .type = std::move(type),
             .location = {.line = token.line, .column = token.column}
         };
@@ -205,5 +231,4 @@ namespace JAOT {
 
         return method;
     }
-
 } // namespace JAOT

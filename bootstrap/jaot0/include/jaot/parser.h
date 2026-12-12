@@ -2,6 +2,7 @@
 
 #include "jaot/token.h"
 #include "jaot/types.h"
+#include "jaot/diagnostics.h"
 
 #include <memory>
 #include <cstdint>
@@ -30,7 +31,7 @@ namespace JAOT {
 
     struct Expr {
         ExprKind kind;
-        SourceLocation location {};
+        SourceLocation location{};
 
         int64_t integer = 0;
         bool boolean = false;
@@ -65,7 +66,7 @@ namespace JAOT {
 
     struct Stmt {
         StmtKind kind;
-        SourceLocation location {};
+        SourceLocation location{};
         TypeRef declaredType = primitiveType(Type::Int);
 
         std::string name;
@@ -81,13 +82,13 @@ namespace JAOT {
     struct Parameter {
         TypeRef type = primitiveType(Type::Int);
         std::string name;
-        SourceLocation location {};
+        SourceLocation location{};
     };
 
     struct Field {
         TypeRef type = primitiveType(Type::Int);
         std::string name;
-        SourceLocation location {};
+        SourceLocation location{};
     };
 
     struct Method {
@@ -95,12 +96,12 @@ namespace JAOT {
         std::string name;
         std::vector<Parameter> parameters;
         std::vector<Stmt> body;
-        SourceLocation location {};
+        SourceLocation location{};
     };
 
     struct ClassDeclaration {
         std::string name;
-        SourceLocation location {};
+        SourceLocation location{};
         std::vector<Field> fields;
         std::vector<Method> methods;
     };
@@ -111,12 +112,12 @@ namespace JAOT {
 
     struct ParsedType {
         TypeRef type;
-        SourceLocation location {};
+        SourceLocation location{};
     };
 
     class Parser {
     public:
-        explicit Parser(std::vector<Token> tokens);
+        Parser(std::vector<Token> tokens, SourceFile sourceFile);
 
         Program parse();
 
@@ -175,11 +176,13 @@ namespace JAOT {
 
         std::unique_ptr<Expr> parseLogicalAnd();
 
-        std::unique_ptr<Expr> makeBinary(const Token &operatorToken, std::unique_ptr<Expr> left, std::unique_ptr<Expr> right);
+        std::unique_ptr<Expr> makeBinary(const Token &operatorToken, std::unique_ptr<Expr> left,
+                                         std::unique_ptr<Expr> right);
 
         [[noreturn]] void error(const std::string &message) const;
 
         std::vector<Token> tokens_;
+        SourceFile sourceFile_;
 
         std::size_t index_ = 0;
     };

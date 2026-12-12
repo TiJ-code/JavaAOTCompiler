@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <utility>
 
+#include "jaot/diagnostics.h"
+
 namespace JAOT {
     namespace {
         const std::unordered_map<std::string, TokenKind> keywords{
@@ -29,6 +31,24 @@ namespace JAOT {
             {"null", TokenKind::KwNull},
             {"new", TokenKind::KwNew},
         };
+
+        [[noreturn]] void lexerError(
+            const SourceFile &sourceFile,
+            const SourceSpan span,
+            std::string message,
+            std::string help = {}
+        ) {
+            raiseDiagnostic({
+                .severity = DiagnosticsSeverity::Error,
+                .phase = DiagnosticPhase::Lexing,
+                .span = span,
+                .message = std::move(message),
+                .fileName = sourceFile.name,
+                .source = sourceFile.contents,
+                .notes = {},
+                .help = std::move(help)
+            });
+        }
     }
 
     const char *tokenKindName(TokenKind kind) {
@@ -190,7 +210,9 @@ namespace JAOT {
         return "unknown";
     }
 
-    Lexer::Lexer(std::string source) : source_(std::move(source)) {
+    Lexer::Lexer(SourceFile sourceFile)
+        : source_(sourceFile.contents),
+          sourceFile_(std::move(sourceFile)) {
     }
 
     char Lexer::peek() const {
@@ -257,10 +279,16 @@ namespace JAOT {
 
                 while (true) {
                     if (peek() == 0) {
-                        throw std::runtime_error(
-                            "lexer error at " + std::to_string(commentLine) + ":"
-                            + std::to_string(commentColumn) + ": unterminated block comment"
-                        );
+                        raiseDiagnostic({
+                            .severity = DiagnosticsSeverity::Error,
+                            .phase = DiagnosticPhase::Lexing,
+                            .span = SourceSpan::point(commentLine, commentColumn),
+                            .message = "unterminated block comment",
+                            .fileName = sourceFile_.name,
+                            .source = sourceFile_.contents,
+                            .notes = {},
+                            .help = {}
+                        });
                     }
 
                     if (peek() == '*' && offset_ + 1 < source_.size() &&
@@ -430,8 +458,11 @@ namespace JAOT {
     }
 
     void Lexer::error(const std::string &message) const {
-        throw std::runtime_error("lexer error at " + std::to_string(line_) + ":" +
-                                 std::to_string(column_) + ": " + message);
+        lexerError(
+            sourceFile_,
+            SourceSpan::point(line_, column_),
+            message
+        );
     }
 
     std::vector<Token> Lexer::lex() {

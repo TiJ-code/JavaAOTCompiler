@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "diagnostics.h"
+
 namespace JAOT {
     enum class Type {
         Char,
@@ -162,8 +164,8 @@ namespace JAOT {
 
             case Type::Array:
                 return type.elementType
-                ? typeName(*type.elementType) + "[]"
-                : "<invalid array type>";
+                           ? typeName(*type.elementType) + "[]"
+                           : "<invalid array type>";
         }
 
         return "<unknown type>";
@@ -212,7 +214,22 @@ namespace JAOT {
     }
 
     struct SourceLocation {
-        std::size_t line = 0;
-        std::size_t column = 0;
+        std::size_t line = 1;
+        std::size_t column = 1;
+        std::size_t endLine = 1;
+        std::size_t endColumn = 1;
+
+        [[nodiscard]] SourceSpan span() const {
+            return {
+                .start = {
+                    .line = line,
+                    .column = column
+                },
+                .end = {
+                    .line = endLine,
+                    .column = endColumn
+                }
+            };
+        }
     };
 }

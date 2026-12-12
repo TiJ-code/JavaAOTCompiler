@@ -1,11 +1,12 @@
 #pragma once
 
 #include "jaot/parser.h"
+#include "jaot/diagnostics.h"
 
 namespace JAOT {
     class SematicAnalyzer {
     public:
-        void analyze(const Program &program) ;
+        void analyze(const Program &program, const SourceFile &sourceFile);
 
     private:
         struct AnalysisContext;
