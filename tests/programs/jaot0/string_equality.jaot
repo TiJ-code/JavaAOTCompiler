@@ -1,0 +1,17 @@
+class Main {
+    static void main() {
+        String first = "same";
+        String second = "same";
+
+        printBool(first == second);
+        printBool("a" == "a");
+        printBool("a" != "b");
+        printBool("" == "");
+        printBool(null == null);
+        printBool(null == "x");
+
+        String embedded = "a\0b";
+        printBool(embedded == "a\0b");
+        printBool(embedded == "a");
+    }
+}

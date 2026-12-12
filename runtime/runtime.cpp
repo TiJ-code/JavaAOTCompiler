@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 
 namespace {
@@ -60,8 +61,13 @@ void jaot_array_bounds_failure() {
     std::abort();
 }
 
-void jaot_print_string(const char *value) {
-    std::printf("%s\n", value);
+void jaot_print_string(const JaotString *value) {
+    if (value == nullptr) {
+        std::abort();
+    }
+
+    std::fwrite(value->data, 1, value->length, stdout);
+    std::fputc('\n', stdout);
 }
 
 void jaot_print_char(const unsigned char value) {
@@ -98,5 +104,17 @@ void *jaot_allocate(const std::size_t size) {
 
 void jaot_null_dereference() {
     std::abort();
+}
+
+int jaot_string_equals(
+    const JaotString *left,
+    const JaotString *right
+) {
+    if (left == nullptr || right == nullptr) {
+        return left == right;
+    }
+
+    return left->length == right->length &&
+        std::memcmp(left->data, right->data, left->length) == 0;
 }
 }

@@ -136,17 +136,34 @@ namespace JAOT {
 
     ValueLocation Machine::emitStringConstant(const std::string_view value) const {
         static std::size_t nextLabel = 0;
-        const std::string label = ".Ljaot_string_" + std::to_string(nextLabel++);
-        out_ << ".section .rodata\n" << label << ":\n    .string \"";
-        for (const char c : value) {
-            if (c == '\\' || c == '"') out_ << '\\';
-            if (c == '\n') out_ << "\\n";
-            else if (c == '\t') out_ << "\\t";
-            else if (c == '\r') out_ << "\\r";
-            else if (c == '\0') out_ << "\\0";
-            else out_ << c;
+
+        const std::string base = ".Ljaot_string_" + std::to_string(nextLabel++);
+
+        out_ << ".section .rodata\n";
+        out_ << base << "_data:\n";
+        out_ << "    .byte ";
+
+        for (std::size_t i = 0; i < value.size(); ++i) {
+            if (i != 0) {
+                out_ << ", ";
+            }
+
+            out_ << static_cast<unsigned int>(
+                static_cast<unsigned char>(value[i])
+            );
         }
-        out_ << "\"\n.text\n    leaq " << label << "(%rip), %rax\n";
+
+        if (value.empty()) {
+            out_ << "0";
+        }
+
+        out_ << "\n";
+        out_ << base << ":\n";
+        out_ << "    .quad " << value.size() << "\n";
+        out_ << "    .quad " << base << "_data\n";
+        out_ << ".text\n";
+        out_ << "    leaq " << base << "(%rip), %rax\n";
+
         return ValueLocation::referenceInRax();
     }
 
@@ -620,6 +637,20 @@ namespace JAOT {
 
         out_ << "    set" << condition << "  %al\n";
         out_ << "    movzbl %al, %eax\n";
+    }
+
+    void Machine::emitStringEquality(
+        const ValueLocation left,
+        const ValueLocation right,
+        const bool negate
+    ) const {
+        prepareArgument(left, 0);
+        prepareArgument(right, 1);
+        call("jaot_string_equals");
+
+        if (negate) {
+            out_ << "    xorl $1, %eax\n";
+        }
     }
 
     void Machine::emitDivision(const std::string_view methodName, const std::size_t labelId) const {

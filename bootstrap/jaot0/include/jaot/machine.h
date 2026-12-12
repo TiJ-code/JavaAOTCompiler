@@ -153,6 +153,7 @@ namespace JAOT {
         void emitBinaryOperation(std::string_view operation, ValueKind kind) const;
 
         void emitComparison(ValueLocation left, ValueLocation right, std::string_view operation) const;
+        void emitStringEquality(ValueLocation left, ValueLocation right, bool negate) const;
 
         void emitDivision(std::string_view methodName, std::size_t labelId) const;
         void emitDivision(std::string_view methodName, std::size_t labelId, ValueKind kind) const;

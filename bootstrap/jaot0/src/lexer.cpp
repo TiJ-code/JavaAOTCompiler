@@ -54,6 +54,9 @@ namespace JAOT {
             case TokenKind::LongInteger:
                 return "long integer";
 
+            case TokenKind::String:
+                return "string";
+
             case TokenKind::KwClass:
                 return "class";
 
@@ -80,6 +83,9 @@ namespace JAOT {
 
             case TokenKind::KwBoolean:
                 return "boolean";
+
+            case TokenKind::KwString:
+                return "String";
 
             case TokenKind::KwTrue:
                 return "true";
@@ -390,6 +396,9 @@ namespace JAOT {
             switch (advance()) {
                 case 'n':
                     value += '\n';
+                    break;
+                case '0':
+                    value += '\0';
                     break;
                 case 'r':
                     value += '\r';

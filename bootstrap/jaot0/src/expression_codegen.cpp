@@ -245,6 +245,18 @@ namespace JAOT {
 
         const ValueLocation restoredLeft = machine_.pop(left.kind);
 
+        if ((expression.binaryOperator == "==" ||
+             expression.binaryOperator == "!=") &&
+            expression.left->type.kind == Type::String &&
+            expression.right->type.kind == Type::String) {
+            machine_.emitStringEquality(
+                restoredLeft,
+                savedRight,
+                expression.binaryOperator == "!="
+            );
+            return ValueLocation::intInEax();
+        }
+
         if (expression.binaryOperator == "+" ||
             expression.binaryOperator == "-" ||
             expression.binaryOperator == "*") {
