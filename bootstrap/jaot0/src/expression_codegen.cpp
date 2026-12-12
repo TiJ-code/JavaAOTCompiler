@@ -21,17 +21,31 @@ namespace JAOT {
     }
 
     ValueKind ExpressionLowerer::valueKind(const TypeRef &type) const {
-        return isReferenceType(type)
-                   ? ValueKind::Reference64
-                   : type.kind == Type::Char
-                   ? ValueKind::Char8
-                   : type.kind == Type::Byte
-                   ? ValueKind::Int8
-                   : type.kind == Type::Short
-                   ? ValueKind::Int16
-                   : type.kind == Type::Long
-                   ? ValueKind::Int64
-                   : ValueKind::Int32;
+        if (isReferenceType(type)) {
+            return ValueKind::Reference64;
+        }
+
+        switch (type.kind) {
+            case Type::Char:
+                return ValueKind::Char8;
+            case Type::Byte:
+                return ValueKind::Int8;
+            case Type::Short:
+                return ValueKind::Int16;
+            case Type::Long:
+                return ValueKind::Int64;
+            case Type::Boolean:
+            case Type::Int:
+                return ValueKind::Int32;
+            case Type::Reference:
+            case Type::String:
+            case Type::Array:
+                return ValueKind::Reference64;
+            case Type::Void:
+                throw std::logic_error("void has no value kind");
+        }
+
+        throw std::logic_error("unknown type has no value kind");
     }
 
     std::string ExpressionLowerer::makeLabel(std::string_view prefix) {

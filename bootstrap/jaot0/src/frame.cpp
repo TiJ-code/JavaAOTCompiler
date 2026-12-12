@@ -2,20 +2,7 @@
 
 namespace JAOT {
     int FrameLayout::localSize(const TypeRef &type) {
-        if (type.kind == Type::Int) {
-            return 4;
-        }
-
-        if (type.kind == Type::Short) {
-            return 2;
-        }
-        if (type.kind == Type::Char) {
-            return 1;
-        }
-        if (type.kind == Type::Byte) {
-            return 1;
-        }
-        return isReferenceType(type) || type.kind == Type::Long ? 8 : 4;
+        return static_cast<int>(typeSize(type));
     }
 
     void FrameLayout::build(const IR::Method &method) {

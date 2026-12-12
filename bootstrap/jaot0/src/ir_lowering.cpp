@@ -16,34 +16,18 @@ namespace JAOT {
         using MethodReturnTypes = std::unordered_map<std::string, MethodSignature>;
         using ClassFields = std::unordered_map<std::string, std::vector<IR::Field>>;
 
-        [[noreturn]] void loweringError(const std::string &message) {
-            throw std::runtime_error("IR lowering error: " + message);
+        TypeRef runtimePrintParameterType(const std::string &name) {
+            if (name == "printInt") return primitiveType(Type::Int);
+            if (name == "printByte") return primitiveType(Type::Byte);
+            if (name == "printShort") return primitiveType(Type::Short);
+            if (name == "printLong") return primitiveType(Type::Long);
+            if (name == "printChar") return primitiveType(Type::Char);
+            if (name == "printBool") return primitiveType(Type::Boolean);
+            return primitiveType(Type::String);
         }
 
-        std::size_t typeSize(const TypeRef &type) {
-            switch (type.kind) {
-                case Type::Char:
-                case Type::Byte:
-                    return 1;
-
-                case Type::Short:
-                    return 2;
-
-                case Type::Int:
-                case Type::Boolean:
-                    return 4;
-
-                case Type::Long:
-                case Type::Reference:
-                case Type::String:
-                case Type::Array:
-                    return 8;
-
-                case Type::Void:
-                    loweringError("void has no storage size");
-            }
-
-            loweringError("unknown type size");
+        [[noreturn]] void loweringError(const std::string &message) {
+            throw std::runtime_error("IR lowering error: " + message);
         }
 
         class MethodLowerer {
@@ -422,24 +406,9 @@ namespace JAOT {
                             lowered->callee = MethodSignature{
                                 .name = expression.callee,
                                 .ownerClass = "<runtime>",
-                                .returnType = TypeRef{Type::Void, {}},
+                                .returnType = primitiveType(Type::Void),
                                 .parameterTypes = {
-                                    TypeRef{
-                                        expression.callee == "printInt"
-                                            ? Type::Int
-                                            : expression.callee == "printByte"
-                                            ? Type::Byte
-                                            : expression.callee == "printShort"
-                                            ? Type::Short
-                                            : expression.callee == "printLong"
-                                            ? Type::Long
-                                            : expression.callee == "printChar"
-                                            ? Type::Char
-                                            : expression.callee == "printBool"
-                                            ? Type::Boolean
-                                            : Type::String,
-                                        {}
-                                    }
+                                    runtimePrintParameterType(expression.callee)
                                 }
                             };
                         } else {

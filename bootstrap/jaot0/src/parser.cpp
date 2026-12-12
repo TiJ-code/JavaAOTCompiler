@@ -98,11 +98,7 @@ namespace JAOT {
             ++index_; // [
             ++index_; // ]
 
-            type = TypeRef {
-                .kind = Type::Array,
-                .className = {},
-                .elementType = std::make_shared<TypeRef>(std::move(type))
-            };
+            type = arrayType(std::move(type));
         }
 
         return ParsedType {

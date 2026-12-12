@@ -2,7 +2,9 @@
 
 #include <cstddef>
 #include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace JAOT {
@@ -32,6 +34,15 @@ namespace JAOT {
         std::vector<TypeRef> parameterTypes;
     };
 
+    enum class DefaultValueKind {
+        Zero,
+        NullReference
+    };
+
+    inline bool isNullType(const TypeRef &type) {
+        return type.kind == Type::Reference && type.className.empty();
+    }
+
     inline std::string methodSymbol(const MethodSignature &signature) {
         if (signature.ownerClass == "Main" && signature.name == "main") {
             return "main";
@@ -41,8 +52,12 @@ namespace JAOT {
 
     inline bool isReferenceType(const TypeRef &type) {
         return type.kind == Type::Reference ||
-                type.kind == Type::Array ||
-                type.kind == Type::String;
+               type.kind == Type::Array ||
+               type.kind == Type::String;
+    }
+
+    inline bool isPrimitiveType(const TypeRef &type) {
+        return !isReferenceType(type) && type.kind != Type::Void;
     }
 
     inline bool sameType(const TypeRef &left, const TypeRef &right) {
@@ -64,10 +79,8 @@ namespace JAOT {
     }
 
     inline bool isAssignable(const TypeRef &source, const TypeRef &target) {
-        if (source.kind == Type::Reference &&
-            source.className.empty() &&
-            isReferenceType(target)) {
-            return true;
+        if (isNullType(source)) {
+            return isReferenceType(target);
         }
 
         if (source.kind == Type::Reference &&
@@ -75,14 +88,47 @@ namespace JAOT {
             return source.className == target.className;
         }
 
-        if (source.kind == Type::Array &&
-            target.kind == Type::Array) {
-            return source.elementType &&
-                   target.elementType &&
-                   isAssignable(*source.elementType, *target.elementType);
+        if (source.kind == Type::String &&
+            target.kind == Type::String) {
+            return true;
         }
 
-        return source.kind == target.kind;
+        if (source.kind == Type::Array &&
+            target.kind == Type::Array) {
+            if (!source.elementType || !target.elementType) {
+                return false;
+            }
+
+            return sameType(*source.elementType, *target.elementType);
+        }
+
+        return sameType(source, target);
+    }
+
+    inline std::size_t typeSize(const TypeRef &type) {
+        switch (type.kind) {
+            case Type::Char:
+            case Type::Byte:
+                return 1;
+
+            case Type::Short:
+                return 2;
+
+            case Type::Boolean:
+            case Type::Int:
+                return 4;
+
+            case Type::Long:
+            case Type::Reference:
+            case Type::String:
+            case Type::Array:
+                return 8;
+
+            case Type::Void:
+                throw std::logic_error("void has no storage size");
+        }
+
+        throw std::logic_error("unknown type has no storage size");
     }
 
     inline std::string typeName(const TypeRef &type) {
@@ -121,6 +167,48 @@ namespace JAOT {
         }
 
         return "<unknown type>";
+    }
+
+    inline DefaultValueKind defaultValueKind(const TypeRef &type) {
+        if (isReferenceType(type)) {
+            return DefaultValueKind::NullReference;
+        }
+
+        switch (type.kind) {
+            case Type::Boolean:
+            case Type::Char:
+            case Type::Byte:
+            case Type::Short:
+            case Type::Int:
+            case Type::Long:
+                return DefaultValueKind::Zero;
+
+            case Type::Void:
+                throw std::logic_error("void has no default value");
+
+            case Type::Reference:
+            case Type::String:
+            case Type::Array:
+                return DefaultValueKind::NullReference;
+        }
+
+        throw std::logic_error("unknown type has no default value");
+    }
+
+    inline TypeRef primitiveType(const Type kind) {
+        return TypeRef{kind, {}, nullptr};
+    }
+
+    inline TypeRef classType(std::string className) {
+        return TypeRef{Type::Reference, std::move(className), nullptr};
+    }
+
+    inline TypeRef arrayType(TypeRef elementType) {
+        return TypeRef{
+            Type::Array,
+            {},
+            std::make_shared<TypeRef>(std::move(elementType))
+        };
     }
 
     struct SourceLocation {

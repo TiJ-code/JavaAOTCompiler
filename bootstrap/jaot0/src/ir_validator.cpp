@@ -10,28 +10,6 @@ namespace JAOT {
             throw std::runtime_error("invalid IR: " + message);
         }
 
-        std::size_t typeSize(const TypeRef &type) {
-            switch (type.kind) {
-                case Type::Char:
-                case Type::Byte:
-                    return 1;
-                case Type::Short:
-                    return 2;
-                case Type::Int:
-                case Type::Boolean:
-                    return 4;
-                case Type::Long:
-                case Type::Reference:
-                case Type::String:
-                case Type::Array:
-                    return 8;
-                case Type::Void:
-                    invalid("void type has no storage size");
-            }
-
-            invalid("unknown type");
-        }
-
         void validateExpression(
             const IR::Expr &expression,
             const std::unordered_map<IR::LocalId, TypeRef> &locals,
