@@ -133,31 +133,31 @@ namespace JAOT {
         ) {
             switch (expression.kind) {
                 case ExprKind::Character:
-                    return TypeRef{.kind = Type::Char, .className = {}};
+                    return primitiveType(Type::Char);
 
                 case ExprKind::String:
-                    return TypeRef{.kind = Type::String, .className = {}};
+                    return primitiveType(Type::String);
 
                 case ExprKind::ByteInteger:
-                    return TypeRef{.kind = Type::Byte, .className = {}};
+                    return primitiveType(Type::Byte);
 
                 case ExprKind::Integer:
-                    return TypeRef{.kind = Type::Int, .className = {}};
+                    return primitiveType(Type::Int);
 
                 case ExprKind::ShortInteger:
-                    return TypeRef{.kind = Type::Short, .className = {}};
+                    return primitiveType(Type::Short);
 
                 case ExprKind::LongInteger:
-                    return TypeRef{.kind = Type::Long, .className = {}};
+                    return primitiveType(Type::Long);
 
                 case ExprKind::Boolean:
-                    return TypeRef{.kind = Type::Boolean, .className = {}};
+                    return primitiveType(Type::Boolean);
 
                 case ExprKind::Null:
-                    return TypeRef{.kind = Type::Reference, .className = {}};
+                    return classType({});
 
                 case ExprKind::NewObject:
-                    return TypeRef{.kind = Type::Reference, .className = expression.className};
+                    return classType(expression.className);
 
                 case ExprKind::NewArray: {
                     if (!expression.right) {
@@ -297,7 +297,7 @@ namespace JAOT {
                                 "arithmetic operands must have type int (left: " +
                                 typeName(left) + ", right: " + typeName(right) + ")");
                         }
-                        return TypeRef{left.kind, {}};
+                        return primitiveType(left.kind);
                     }
 
                     if (expression.op == "<" || expression.op == "<=" ||
@@ -312,7 +312,7 @@ namespace JAOT {
                                 "relational operands must have type int (left: " +
                                 typeName(left) + ", right: " + typeName(right) + ")");
                         }
-                        return TypeRef{Type::Boolean, {}};
+                        return primitiveType(Type::Boolean);
                     }
 
                     if (expression.op == "==" || expression.op == "!=") {
@@ -338,7 +338,7 @@ namespace JAOT {
                                     typeName(left) + ", right: " + typeName(right) + ")"
                                 );
                         }
-                        return TypeRef{Type::Boolean, {}};
+                        return primitiveType(Type::Boolean);
                     }
 
                     if (expression.op == "&&" || expression.op == "||") {
@@ -349,7 +349,7 @@ namespace JAOT {
                                 typeName(left) + ", right: " + typeName(right) + ")");
                         }
 
-                        return TypeRef{Type::Boolean, {}};
+                        return primitiveType(Type::Boolean);
                     }
 
                     semanticError(expression.location, "unknown binary operator");
@@ -367,7 +367,7 @@ namespace JAOT {
                             typeName(operandType) + ")");
                     }
 
-                    return TypeRef{Type::Boolean, {}};
+                    return primitiveType(Type::Boolean);
                 }
 
                 case ExprKind::Call: {
@@ -426,7 +426,7 @@ namespace JAOT {
                                 "printInt argument must have type int (actual: " +
                                 typeName(argumentType) + ")");
                         }
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printLong") {
@@ -451,7 +451,7 @@ namespace JAOT {
                                 typeName(argumentType) + ")");
                         }
 
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printShort") {
@@ -470,7 +470,7 @@ namespace JAOT {
                                 "printShort argument must have type short (actual: " +
                                 typeName(argumentType) + ")");
                         }
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printByte") {
@@ -486,7 +486,7 @@ namespace JAOT {
                                 "printByte argument must have type byte (actual: " +
                                 typeName(argumentType) + ")");
                         }
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printChar") {
@@ -514,7 +514,7 @@ namespace JAOT {
                             );
                         }
 
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printBool") {
@@ -537,7 +537,7 @@ namespace JAOT {
                                 "printBool arguments must have type boolean (actual: " +
                                 typeName(argumentType) + ")");
                         }
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     if (expression.callee == "printString") {
@@ -552,7 +552,7 @@ namespace JAOT {
                                 "printString argument must have type String (actual: " +
                                 typeName(argumentType) + ")");
                         }
-                        return TypeRef{Type::Void, {}};
+                        return primitiveType(Type::Void);
                     }
 
                     const MethodSignature *callee =

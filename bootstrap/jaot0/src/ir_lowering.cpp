@@ -183,49 +183,49 @@ namespace JAOT {
                 switch (expression.kind) {
                     case ExprKind::Character:
                         lowered->kind = IR::ExprKind::Character;
-                        lowered->type = TypeRef{Type::Char, {}};
+                        lowered->type = primitiveType(Type::Char);
                         lowered->integer = expression.integer;
                         return lowered;
 
                     case ExprKind::String:
                         lowered->kind = IR::ExprKind::String;
-                        lowered->type = TypeRef{Type::String, {}};
+                        lowered->type = primitiveType(Type::String);
                         lowered->stringValue = expression.stringValue;
                         return lowered;
 
                     case ExprKind::ByteInteger:
                         lowered->kind = IR::ExprKind::ByteInteger;
-                        lowered->type = TypeRef{Type::Byte, {}};
+                        lowered->type = primitiveType(Type::Byte);
                         lowered->integer = expression.integer;
                         return lowered;
 
                     case ExprKind::Integer:
                         lowered->kind = IR::ExprKind::Integer;
-                        lowered->type = TypeRef{Type::Int, {}};
+                        lowered->type = primitiveType(Type::Int);
                         lowered->integer = expression.integer;
                         return lowered;
 
                     case ExprKind::ShortInteger:
                         lowered->kind = IR::ExprKind::ShortInteger;
-                        lowered->type = TypeRef{Type::Short, {}};
+                        lowered->type = primitiveType(Type::Short);
                         lowered->integer = expression.integer;
                         return lowered;
 
                     case ExprKind::LongInteger:
                         lowered->kind = IR::ExprKind::LongInteger;
-                        lowered->type = TypeRef{Type::Long, {}};
+                        lowered->type = primitiveType(Type::Long);
                         lowered->integer = expression.integer;
                         return lowered;
 
                     case ExprKind::Boolean:
                         lowered->kind = IR::ExprKind::Boolean;
-                        lowered->type = TypeRef{Type::Boolean, {}};
+                        lowered->type = primitiveType(Type::Boolean);
                         lowered->boolean = expression.boolean;
                         return lowered;
 
                     case ExprKind::Null:
                         lowered->kind = IR::ExprKind::Null;
-                        lowered->type = TypeRef{Type::Reference, {}};
+                        lowered->type = classType({});
                         return lowered;
 
                     case ExprKind::NewObject:
@@ -234,8 +234,7 @@ namespace JAOT {
                                 "unknown class: " + expression.className);
                         }
                         lowered->kind = IR::ExprKind::NewObject;
-                        lowered->type =
-                            TypeRef{Type::Reference, expression.className};
+                        lowered->type = classType(expression.className);
                         lowered->className = expression.className;
                         return lowered;
 
@@ -377,8 +376,8 @@ namespace JAOT {
                         lowered->type =
                             expression.op == "+" || expression.op == "-" ||
                             expression.op == "*" || expression.op == "/"
-                                ? TypeRef{lowered->left->type.kind, {}}
-                                : TypeRef{Type::Boolean, {}};
+                                ? primitiveType(lowered->left->type.kind)
+                                : primitiveType(Type::Boolean);
                         return lowered;
 
                     case ExprKind::Unary:
@@ -390,7 +389,7 @@ namespace JAOT {
                             loweringError(
                                 "logical negation requires a boolean operand");
                         }
-                        lowered->type = TypeRef{Type::Boolean, {}};
+                        lowered->type = primitiveType(Type::Boolean);
                         return lowered;
 
                     case ExprKind::Call: {

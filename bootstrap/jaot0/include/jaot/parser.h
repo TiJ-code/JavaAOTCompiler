@@ -66,7 +66,7 @@ namespace JAOT {
     struct Stmt {
         StmtKind kind;
         SourceLocation location {};
-        TypeRef declaredType {.kind = Type::Int, .className = {}};
+        TypeRef declaredType = primitiveType(Type::Int);
 
         std::string name;
         std::unique_ptr<Expr> expression;
@@ -79,19 +79,19 @@ namespace JAOT {
     };
 
     struct Parameter {
-        TypeRef type {.kind = Type::Int, .className = {}};
+        TypeRef type = primitiveType(Type::Int);
         std::string name;
         SourceLocation location {};
     };
 
     struct Field {
-        TypeRef type {.kind = Type::Int, .className = {}};
+        TypeRef type = primitiveType(Type::Int);
         std::string name;
         SourceLocation location {};
     };
 
     struct Method {
-        TypeRef returnType {.kind = Type::Void, .className = {}};
+        TypeRef returnType = primitiveType(Type::Void);
         std::string name;
         std::vector<Parameter> parameters;
         std::vector<Stmt> body;
