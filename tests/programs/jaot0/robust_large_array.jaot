@@ -1,0 +1,8 @@
+class Main {
+    static void main() {
+        int[] values = new int[10000];
+        values[0] = 7;
+        values[9999] = 35;
+        printInt(values[0] + values[9999]);
+    }
+}

@@ -1,0 +1,16 @@
+class Main {
+    static int read(int[] values, int index) {
+        return values[index];
+    }
+
+    static int[] identity(int[] values) {
+        return values;
+    }
+
+    static void main() {
+        int[] values = new int[2];
+        values[0] = 17;
+        values[1] = 25;
+        printInt(read(identity(values), 0) + read(identity(values), 1));
+    }
+}

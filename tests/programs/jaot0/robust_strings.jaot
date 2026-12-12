@@ -1,0 +1,17 @@
+class Strings {
+    static void printAll() {
+        printString("");
+        printString("quote: \"");
+        printString("slash: \\");
+        printString("line1\nline2");
+        printString("line1\rline2");
+    }
+}
+
+class Main {
+    static void main() {
+        Strings.printAll();
+        printString("main string");
+        printString("another string");
+    }
+}

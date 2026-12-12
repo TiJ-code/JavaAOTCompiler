@@ -1,0 +1,6 @@
+class Main {
+    static void main() {
+        int[][] values = new int[2][2];
+        printInt(values[0][0]);
+    }
+}
