@@ -167,8 +167,7 @@ namespace JAOT {
                         const ValueLocation address =
                             runtime_.arrayElement(
                                 array,
-                                savedIndex,
-                                target.elementSize
+                                savedIndex
                             );
                         machine_.push(address);
 

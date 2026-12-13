@@ -1,5 +1,5 @@
 #include "jaot/semantic.h"
-#include "jaot/runtime_codegen.h"
+#include "jaot/builtins.h"
 
 #include <algorithm>
 #include <unordered_map>
@@ -412,17 +412,25 @@ namespace JAOT {
                 }
 
                 case ExprKind::Call: {
-                    if (const RuntimeIntrinsicInfo *intrinsic = findRuntimeIntrinsic(expression.callee);
-                        intrinsic != nullptr &&
-                        intrinsic->intrinsic != RuntimeIntrinsic::StringEquals) {
-                        if (expression.arguments.size() != intrinsic->parameterTypes.size()) {
+                    if (const BuiltinInfo *builtin =
+                            findBuiltin(expression.callee);
+                        builtin != nullptr) {
+                        if (expression.arguments.size() !=
+                            builtin->parameterTypes.size()) {
                             semanticError(
                                 expression.location,
-                                "incorrect argument count for " +
-                                std::string(expression.callee));
+                                std::string(expression.callee) +
+                                " expects " +
+                                std::to_string(
+                                    builtin->parameterTypes.size()
+                                ) +
+                                " argument(s)"
+                            );
                         }
 
-                        for (std::size_t i = 0; i < expression.arguments.size(); ++i) {
+                        for (std::size_t i = 0;
+                             i < expression.arguments.size();
+                             ++i) {
                             const TypeRef argumentType = checkExpression(
                                 *expression.arguments[i],
                                 scopes,
@@ -432,20 +440,22 @@ namespace JAOT {
                                 currentClass
                             );
 
-                            if (!isAssignable(argumentType, intrinsic->parameterTypes[i])) {
+                            if (!isAssignable(
+                                    argumentType,
+                                    builtin->parameterTypes[i])) {
                                 semanticError(
                                     expression.arguments[i]->location,
                                     "argument to " +
                                     std::string(expression.callee) +
                                     " must have type " +
-                                    typeName(intrinsic->parameterTypes[i]) +
+                                    typeName(builtin->parameterTypes[i]) +
                                     " (actual: " +
                                     typeName(argumentType) + ")"
                                 );
                             }
                         }
 
-                        return intrinsic->returnType;
+                        return builtin->returnType;
                     }
 
                     if (expression.callee == "printInt") {

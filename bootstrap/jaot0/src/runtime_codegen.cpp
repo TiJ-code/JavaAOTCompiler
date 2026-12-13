@@ -7,7 +7,7 @@ namespace JAOT {
     namespace {
         using namespace std::string_view_literals;
 
-        const std::array<RuntimeIntrinsicInfo, 8> Intrinsics = {
+        const std::array<RuntimeIntrinsicInfo, 10> Intrinsics = {
             {
                 {
                     .intrinsic = RuntimeIntrinsic::PrintChar,
@@ -55,25 +55,42 @@ namespace JAOT {
                     .intrinsic = RuntimeIntrinsic::PrintString,
                     .sourceName = "printString"sv,
                     .symbol = "jaot_print_string"sv,
-                    .returnType = primitiveType(Type::Boolean),
+                    .returnType = primitiveType(Type::Void),
                     .parameterTypes = {primitiveType(Type::String)}
                 },
                 {
                     .intrinsic = RuntimeIntrinsic::StringEquals,
                     .sourceName = "<string-equals>"sv,
                     .symbol = "jaot_string_equals"sv,
-                    .returnType = primitiveType(Type::Void),
+                    .returnType = primitiveType(Type::Boolean),
                     .parameterTypes = {
                         primitiveType(Type::String),
                         primitiveType(Type::String)
                     }
                 },
+                {
+                    .intrinsic = RuntimeIntrinsic::StringLength,
+                    .sourceName = "<string-length>"sv,
+                    .symbol = "jaot_string_length"sv,
+                    .returnType = primitiveType(Type::Int),
+                    .parameterTypes = {primitiveType(Type::String)}
+                },
+                {
+                    .intrinsic = RuntimeIntrinsic::StringConcat,
+                    .sourceName = "<string-concat>"sv,
+                    .symbol = "jaot_string_concat"sv,
+                    .returnType = primitiveType(Type::String),
+                    .parameterTypes = {
+                        primitiveType(Type::String),
+                        primitiveType(Type::String)
+                    }
+                }
             }
         };
     }
 
     const RuntimeIntrinsicInfo *findRuntimeIntrinsic(const std::string_view sourceName) {
-        for (const RuntimeIntrinsicInfo &info : Intrinsics) {
+        for (const RuntimeIntrinsicInfo &info: Intrinsics) {
             if (info.sourceName == sourceName) {
                 return &info;
             }
@@ -83,7 +100,7 @@ namespace JAOT {
     }
 
     const RuntimeIntrinsicInfo &runtimeIntrinsic(const RuntimeIntrinsic intrinsic) {
-        for (const RuntimeIntrinsicInfo &info : Intrinsics) {
+        for (const RuntimeIntrinsicInfo &info: Intrinsics) {
             if (info.intrinsic == intrinsic) {
                 return info;
             }
@@ -119,29 +136,27 @@ namespace JAOT {
 
     ValueLocation RuntimeEmitter::allocateArray(
         const ValueLocation length,
-        const std::size_t elementSize
+        const TypeRef &elementType
     ) const {
         machine_.prepareArgument(length, 0);
-        machine_.emitIntConstant(static_cast<std::int64_t>(elementSize));
+
+        machine_.emitIntConstant(
+            static_cast<std::int64_t>(runtimeArrayElementSize(elementType))
+        );
         machine_.prepareArgument(ValueLocation::intInEax(), 1);
+
         machine_.call("jaot_array_allocate");
         return ValueLocation::referenceInRax();
     }
 
     ValueLocation RuntimeEmitter::arrayElement(
         const ValueLocation array,
-        const ValueLocation index,
-        const std::size_t elementSize
+        const ValueLocation index
     ) const {
         machine_.prepareArgument(array, 0);
         machine_.prepareArgument(index, 1);
-
-        machine_.emitIntConstant(
-            static_cast<std::int64_t>(elementSize)
-        );
-        machine_.prepareArgument(ValueLocation::intInEax(), 2);
-
         machine_.call("jaot_array_element");
+
         return ValueLocation::referenceInRax();
     }
 
@@ -154,5 +169,23 @@ namespace JAOT {
         machine_.call("jaot_string_concat");
 
         return ValueLocation::referenceInRax();
+    }
+
+    ValueLocation RuntimeEmitter::stringLength(
+        const ValueLocation value
+    ) const {
+        machine_.prepareArgument(value, 0);
+        machine_.call("jaot_string_length");
+        return ValueLocation::intInEax();
+    }
+
+    ValueLocation RuntimeEmitter::stringEquals(
+        const ValueLocation left,
+        const ValueLocation right
+    ) const {
+        machine_.prepareArgument(left, 0);
+        machine_.prepareArgument(right, 1);
+        machine_.call("jaot_string_equals");
+        return ValueLocation::intInEax();
     }
 }

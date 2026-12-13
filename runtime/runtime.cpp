@@ -7,11 +7,6 @@
 #include <limits>
 
 namespace {
-    struct ArrayHeader {
-        std::size_t length;
-        std::size_t elementSize;
-    };
-
     [[noreturn]] void fail(const char *message) {
         std::fprintf(stderr, "JAOT runtime error: %s\n", message);
         std::abort();
@@ -36,6 +31,14 @@ extern "C" {
     fail("null reference dereference");
 }
 
+std::int64_t jaot_string_length(const JaotString *value) {
+    if (value == nullptr) {
+        jaot_null_dereference();
+    }
+
+    return static_cast<std::int64_t>(value->length);
+}
+
 void *jaot_array_allocate(const std::int64_t length, const std::size_t elementSize) {
     if (length < 0) {
         jaot_negative_array_length();
@@ -47,42 +50,37 @@ void *jaot_array_allocate(const std::int64_t length, const std::size_t elementSi
 
     const auto unsignedLength = static_cast<std::uint64_t>(length);
 
-    if (unsignedLength > (std::numeric_limits<std::size_t>::max() - sizeof(ArrayHeader)) / elementSize) {
+    if (unsignedLength > (std::numeric_limits<std::size_t>::max() - sizeof(JaotArray)) / elementSize) {
         jaot_allocation_failure();
     }
 
     const auto arrayLength = static_cast<std::size_t>(unsignedLength);
+    const std::size_t bytes = sizeof(JaotArray) + arrayLength * elementSize;
 
-    const std::size_t bytes = sizeof(ArrayHeader) + arrayLength * elementSize;
+    auto *array = static_cast<JaotArray *>(std::calloc(1, bytes));
 
-    auto *header = static_cast<ArrayHeader *>(std::calloc(1, bytes));
-
-    if (header == nullptr) {
+    if (array == nullptr) {
         jaot_allocation_failure();
     }
 
-    header->length = arrayLength;
-    header->elementSize = elementSize;
+    array->length = arrayLength;
+    array->elementSize = elementSize;
 
-    return header + 1;
+    return array + 1;
 }
 
-void *jaot_array_element(void *array, const std::int64_t index, const std::size_t elementSize) {
+void *jaot_array_element(void *array, const std::int64_t index) {
     if (array == nullptr) {
         jaot_null_dereference();
     }
 
-    const auto *header = static_cast<ArrayHeader *>(array) - 1;
-
-    if (header->elementSize != elementSize) {
-        fail("array element size mismatch");
-    }
+    auto *header = static_cast<JaotArray *>(array) - 1;
 
     if (index < 0 || static_cast<std::uint64_t>(index) >= header->length) {
         jaot_array_bounds_failure();
     }
 
-    return static_cast<unsigned char *>(array) + static_cast<std::size_t>(index) * elementSize;
+    return header->data + static_cast<std::size_t>(index) * header->elementSize;
 }
 
 

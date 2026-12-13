@@ -2,17 +2,14 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "abi.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-struct JaotString {
-    std::size_t length;
-    const char *data;
-};
-
 void *jaot_array_allocate(std::int64_t length, std::size_t elementSize);
-void *jaot_array_element(void *array, std::int64_t index, std::size_t elementSize);
+void *jaot_array_element(void *array, std::int64_t index);
 
 [[noreturn]] void jaot_null_dereference();
 [[noreturn]] void jaot_allocation_failure();
@@ -28,6 +25,8 @@ void jaot_print_short(short value);
 void jaot_print_int(int value);
 void jaot_print_long(long long value);
 void jaot_print_bool(int value);
+
+std::int64_t jaot_string_length(const JaotString *value);
 
 int jaot_string_equals(
     const JaotString *left,

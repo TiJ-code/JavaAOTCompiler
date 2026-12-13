@@ -1,4 +1,5 @@
 #include "jaot/machine.h"
+#include "jaot/runtime_abi.h"
 
 #include <array>
 #include <stdexcept>
@@ -185,7 +186,10 @@ namespace JAOT {
 
         out_ << "\n";
         out_ << base << ":\n";
+        out_ << "    .zero " << runtimeStringLengthOffset() << "\n";
         out_ << "    .quad " << value.size() << "\n";
+        out_ << "    .zero " <<
+            (runtimeStringDataOffset() - sizeof(std::size_t)) << "\n";
         out_ << "    .quad " << base << "_data\n";
         out_ << ".text\n";
         out_ << "    leaq " << base << "(%rip), %rax\n";

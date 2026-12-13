@@ -75,7 +75,7 @@ namespace JAOT {
 
                 return runtime_.allocateArray(
                     length,
-                    expression.elementSize
+                    expression.elementType
                 );
             }
 
@@ -91,13 +91,7 @@ namespace JAOT {
                 }
 
                 const ValueLocation receiver = lower(*expression.left);
-                const std::string nonNullLabel = makeLabel("string_length_nonnull");
-
-                machine_.jumpIfNotZero(receiver, nonNullLabel);
-                runtime_.failNullDereference();
-                machine_.label(nonNullLabel);
-
-                return machine_.loadMemory(receiver, 0, ValueKind::Int32);
+                return runtime_.stringLength(receiver);
             }
 
             case IR::ExprKind::FieldAccess:
@@ -155,8 +149,7 @@ namespace JAOT {
 
         const ValueLocation address = runtime_.arrayElement(
             array,
-            savedIndex,
-            expression.elementSize
+            savedIndex
         );
 
         return machine_.loadMemory(
@@ -255,12 +248,16 @@ namespace JAOT {
              expression.binaryOperator == "!=") &&
             expression.left->type.kind == Type::String &&
             expression.right->type.kind == Type::String) {
-            machine_.emitStringEquality(
+            const ValueLocation result = runtime_.stringEquals(
                 restoredLeft,
-                savedRight,
-                expression.binaryOperator == "!="
+                savedRight
             );
-            return ValueLocation::intInEax();
+
+            if (expression.binaryOperator == "!=") {
+                machine_.emitUnaryNot();
+            }
+
+            return result;
         }
 
         if (expression.binaryOperator == "+" ||

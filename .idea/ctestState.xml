@@ -2,79 +2,11 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_all_integer_types" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_basic" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_fields_and_aliasing" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_invalid_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_invalid_index" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_length_unsupported" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_negative_index" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_null_access" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_primitive_types" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_array_upper_bound" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_assignment_unknown_variable" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_boolean_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_break_continue" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_break_outside_loop" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_byte_basic" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_byte_fields" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_char_basic" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_comments" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_comparison_operators" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_continue_outside_loop" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_declaration_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_array_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_call_argument" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_invalid_character_literal" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_invalid_receiver" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_invalid_string_escape" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_missing_array_bracket" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_missing_semicolon" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_return_type" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_unknown_field" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_unterminated_string" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_diagnostic_wrong_assignment" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_division" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_division_by_zero" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_functions" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_hello" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_help" value="111" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_if_else" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_integer_bounds" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_integer_too_large" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_integer_too_small" value="172" />
       <lineNumber testId="path:CMakeLists.txt test:jaot0_invalid_character_literal" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_invalid_main_signature" value="172" />
       <lineNumber testId="path:CMakeLists.txt test:jaot0_invalid_string_escape" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_ir_header" value="107" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_ir_lowering" value="108" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_language_example" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_logical_operators" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_logical_short_circuit" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_long_basic" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_missing" value="172" />
       <lineNumber testId="path:CMakeLists.txt test:jaot0_missing_array_bracket" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_missing_main" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_missing_return" value="172" />
       <lineNumber testId="path:CMakeLists.txt test:jaot0_missing_semicolon" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_class_layout" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_expression_syntax" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_field_access" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_method_references" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_reference_local" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_object_reference_type_mismatch" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_print_bool" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_reference_array" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_short_basic" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_string_array" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_string_deduplication" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_string_equality" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_string_literals" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_uninitialized_variable" value="172" />
       <lineNumber testId="path:CMakeLists.txt test:jaot0_unterminated_string" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot0_while_loop" value="172" />
-      <lineNumber testId="path:CMakeLists.txt test:jaot_runtime" value="109" />
       <lineNumber testId="path:null test:jaot0_assignment" value="176" />
       <lineNumber testId="path:null test:jaot0_assignment_unknown_variable" value="176" />
       <lineNumber testId="path:null test:jaot0_boolean_assignment" value="176" />

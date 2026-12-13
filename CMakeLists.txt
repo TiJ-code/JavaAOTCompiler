@@ -38,6 +38,7 @@ target_sources(jaot0
 target_include_directories(jaot0
         PRIVATE
         bootstrap/jaot0/include
+        runtime
 )
 
 add_executable(jaot0_ir_header_test
@@ -87,6 +88,8 @@ add_library(jaot_runtime STATIC)
 target_sources(jaot_runtime
         PRIVATE
         runtime/runtime.cpp
+        runtime/runtime.h
+        runtime/abi.h
 )
 
 target_include_directories(jaot_runtime
