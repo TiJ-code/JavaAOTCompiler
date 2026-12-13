@@ -16,7 +16,11 @@ option(JAOT_WARNINGS_AS_ERRORS
 
 add_executable(jaot0
         bootstrap/jaot0/src/optimizer.cpp
-        bootstrap/jaot0/src/ir_lowering.cpp
+        bootstrap/jaot0/src/lowering/program_lowerer.cpp
+        bootstrap/jaot0/src/lowering/lowering_context.cpp
+        bootstrap/jaot0/src/lowering/expression_lowering.cpp
+        bootstrap/jaot0/src/lowering/statement_lowering.cpp
+        bootstrap/jaot0/src/lowering/control_flow.cpp
         bootstrap/jaot0/src/ir_validator.cpp
         bootstrap/jaot0/src/frame.cpp
         bootstrap/jaot0/src/expression_codegen.cpp
@@ -65,7 +69,11 @@ add_executable(jaot0_ir_lowering_test
         bootstrap/jaot0/src/parser.cpp
         bootstrap/jaot0/src/parser_statement.cpp
         bootstrap/jaot0/src/parser_expression.cpp
-        bootstrap/jaot0/src/ir_lowering.cpp
+        bootstrap/jaot0/src/lowering/program_lowerer.cpp
+        bootstrap/jaot0/src/lowering/lowering_context.cpp
+        bootstrap/jaot0/src/lowering/expression_lowering.cpp
+        bootstrap/jaot0/src/lowering/statement_lowering.cpp
+        bootstrap/jaot0/src/lowering/control_flow.cpp
         bootstrap/jaot0/src/diagnostics.cpp
 )
 

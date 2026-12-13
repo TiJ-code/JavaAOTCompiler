@@ -1,12 +1,11 @@
 #include "jaot/codegen.h"
-#include "jaot/ir_lowering.h"
+#include "jaot/lowering/ir_lowering.h"
 #include "jaot/lexer.h"
 #include "jaot/parser.h"
 
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 
 #include "jaot/ir_validator.h"

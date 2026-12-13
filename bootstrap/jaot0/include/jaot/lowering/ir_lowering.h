@@ -8,6 +8,9 @@ namespace JAOT {
 
     class IrLowerer {
     public:
-        [[nodiscard]] IR::Program lower(const Program &program, const SourceFile &sourceFile) const;
+        [[nodiscard]] IR::Program lower(
+            const Program &program,
+            const SourceFile &sourceFile
+        ) const;
     };
 }

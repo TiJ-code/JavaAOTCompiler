@@ -1,4 +1,4 @@
-#include "jaot/ir_lowering.h"
+#include "jaot/lowering/ir_lowering.h"
 
 #include <iostream>
 #include <ostream>
