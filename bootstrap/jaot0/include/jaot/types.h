@@ -62,6 +62,26 @@ namespace JAOT {
         return !isReferenceType(type) && type.kind != Type::Void;
     }
 
+    inline bool isNumericType(const TypeRef &type) {
+        return type.kind == Type::Char ||
+               type.kind == Type::Byte ||
+               type.kind == Type::Short ||
+               type.kind == Type::Int ||
+               type.kind == Type::Long;
+    }
+
+    inline bool isBooleanType(const TypeRef &type) {
+        return type.kind == Type::Boolean;
+    }
+
+    inline bool isStringType(const TypeRef &type) {
+        return type.kind == Type::String;
+    }
+
+    inline bool isClassReferenceType(const TypeRef &type) {
+        return type.kind == Type::Reference && !type.className.empty();
+    }
+
     inline bool sameType(const TypeRef &left, const TypeRef &right) {
         if (left.kind != right.kind) {
             return false;

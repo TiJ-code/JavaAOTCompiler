@@ -189,7 +189,7 @@ namespace JAOT {
                         currentClass
                     );
 
-                    if (lengthType.kind != Type::Int) {
+                    if (!sameType(lengthType, primitiveType(Type::Int))) {
                         semanticError(
                             expression.right->location,
                             "array length must have type int"
@@ -231,11 +231,11 @@ namespace JAOT {
                         currentClass
                     );
 
-                    if (receiverType.kind == Type::String && expression.name == "length") {
+                    if (isStringType(receiverType) && expression.name == "length") {
                         return primitiveType(Type::Int);
                     }
 
-                    if (receiverType.kind != Type::Reference) {
+                    if (!isClassReferenceType(receiverType)) {
                         semanticError(
                             expression.location,
                             "field access requires a reference receiver"
@@ -292,7 +292,7 @@ namespace JAOT {
                         currentClass
                     );
 
-                    if (indexType.kind != Type::Int) {
+                    if (!sameType(indexType, primitiveType(Type::Int))) {
                         semanticError(
                             expression.right->location,
                             "array index must have type int"
@@ -316,11 +316,7 @@ namespace JAOT {
 
                     if (expression.op == "+" || expression.op == "-" ||
                         expression.op == "*" || expression.op == "/") {
-                        if (left.kind != right.kind ||
-                            (left.kind != Type::Int &&
-                             left.kind != Type::Byte &&
-                             left.kind != Type::Short &&
-                             left.kind != Type::Long)) {
+                        if (!sameType(left, right) || !isNumericType(left)) {
                             semanticError(
                                 expression.location,
                                 "arithmetic operands must have type int (left: " +
@@ -331,11 +327,7 @@ namespace JAOT {
 
                     if (expression.op == "<" || expression.op == "<=" ||
                         expression.op == ">" || expression.op == ">=") {
-                        if (left.kind != right.kind ||
-                            (left.kind != Type::Int &&
-                             left.kind != Type::Byte &&
-                             left.kind != Type::Short &&
-                             left.kind != Type::Long)) {
+                        if (!sameType(left, right) || !isNumericType(left)) {
                             semanticError(
                                 expression.location,
                                 "relational operands must have type int (left: " +
@@ -371,7 +363,7 @@ namespace JAOT {
                     }
 
                     if (expression.op == "&&" || expression.op == "||") {
-                        if (left.kind != Type::Boolean || right.kind != Type::Boolean) {
+                        if (!isBooleanType(left) || !isBooleanType(right)) {
                             semanticError(
                                 expression.location,
                                 "logical operators require boolean operands (left: " +
@@ -389,7 +381,7 @@ namespace JAOT {
                         *expression.operand, scopes, initialized, methods, fields,
                         currentClass);
 
-                    if (operandType.kind != Type::Boolean) {
+                    if (!isBooleanType(operandType)) {
                         semanticError(
                             expression.location,
                             "logical negation requires a boolean operand (actual: " +
@@ -449,7 +441,7 @@ namespace JAOT {
                             methods,
                             fields,
                             currentClass);
-                        if (argumentType.kind != Type::Int) {
+                        if (!sameType(argumentType, primitiveType(Type::Int))) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printInt argument must have type int (actual: " +
@@ -473,7 +465,7 @@ namespace JAOT {
                             fields,
                             currentClass);
 
-                        if (argumentType.kind != Type::Long) {
+                        if (!sameType(argumentType, primitiveType(Type::Long))) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printLong argument must have type long (actual: " +
@@ -493,7 +485,7 @@ namespace JAOT {
                         const TypeRef argumentType = checkExpression(
                             *expression.arguments[0], scopes, initialized,
                             methods, fields, currentClass);
-                        if (argumentType.kind != Type::Short) {
+                        if (!sameType(argumentType, primitiveType(Type::Short))) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printShort argument must have type short (actual: " +
@@ -509,7 +501,7 @@ namespace JAOT {
                         const TypeRef argumentType = checkExpression(
                             *expression.arguments[0], scopes, initialized,
                             methods, fields, currentClass);
-                        if (argumentType.kind != Type::Byte) {
+                        if (!sameType(argumentType, primitiveType(Type::Byte))) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printByte argument must have type byte (actual: " +
@@ -535,7 +527,7 @@ namespace JAOT {
                             currentClass
                         );
 
-                        if (argumentType.kind != Type::Char) {
+                        if (!sameType(argumentType, primitiveType(Type::Char))) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printChar arguemnts must have type char (actual: " +
@@ -560,7 +552,7 @@ namespace JAOT {
                             methods,
                             fields,
                             currentClass);
-                        if (argumentType.kind != Type::Boolean) {
+                        if (!isBooleanType(argumentType)) {
                             semanticError(
                                 expression.arguments[0]->location,
                                 "printBool arguments must have type boolean (actual: " +
@@ -576,7 +568,7 @@ namespace JAOT {
                         const TypeRef argumentType = checkExpression(
                             *expression.arguments[0], scopes, initialized,
                             methods, fields, currentClass);
-                        if (argumentType.kind != Type::String) {
+                        if (!isStringType(argumentType)) {
                             semanticError(expression.arguments[0]->location,
                                           "printString argument must have type String (actual: " +
                                           typeName(argumentType) + ")");
@@ -751,7 +743,7 @@ namespace JAOT {
                                 currentClass
                             );
 
-                            if (receiverType.kind == Type::String) {
+                            if (isStringType(receiverType)) {
                                 semanticError(
                                     statement.assignmentTarget->location,
                                     "String.length is read-only"

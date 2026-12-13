@@ -261,7 +261,9 @@ namespace JAOT {
                         lowered->kind = IR::ExprKind::NewArray;
                         lowered->right = lowerExpression(*expression.right);
 
-                        if (lowered->right->type.kind != Type::Int) {
+                        if (!sameType(
+                                lowered->right->type,
+                                primitiveType(Type::Int))) {
                             loweringError("array length must have type int");
                         }
 
@@ -293,7 +295,8 @@ namespace JAOT {
 
                         lowered->left = lowerExpression(*expression.left);
 
-                        if (lowered->left->type.kind == Type::String && expression.name == "length") {
+                        if (isStringType(lowered->left->type) &&
+                            expression.name == "length") {
                             lowered->kind = IR::ExprKind::StringLength;
                             lowered->type = primitiveType(Type::Int);
                             return lowered;
@@ -301,7 +304,7 @@ namespace JAOT {
 
                         lowered->kind = IR::ExprKind::FieldAccess;
 
-                        if (lowered->left->type.kind != Type::Reference) {
+                        if (!isClassReferenceType(lowered->left->type)) {
                             loweringError("field receiver is not a reference");
                         }
 
@@ -355,7 +358,9 @@ namespace JAOT {
                             );
                         }
 
-                        if (lowered->right->type.kind != Type::Int) {
+                        if (!sameType(
+                                lowered->right->type,
+                                primitiveType(Type::Int))) {
                             loweringError(
                                 "array index must have type int"
                             );
@@ -374,19 +379,18 @@ namespace JAOT {
                         lowered->right = lowerExpression(*expression.right);
 
                         if (expression.op == "+" &&
-                            lowered->left->type.kind == Type::String &&
-                            lowered->right->type.kind == Type::String) {
+                            isStringType(lowered->left->type) &&
+                            isStringType(lowered->right->type)) {
                             lowered->type = primitiveType(Type::String);
                             return lowered;
                         }
 
                         if (expression.op == "+" || expression.op == "-" ||
                             expression.op == "*" || expression.op == "/") {
-                            if (lowered->left->type.kind != lowered->right->type.kind ||
-                                (lowered->left->type.kind != Type::Int &&
-                                 lowered->left->type.kind != Type::Byte &&
-                                 lowered->left->type.kind != Type::Short &&
-                                 lowered->left->type.kind != Type::Long)) {
+                            if (!sameType(
+                                    lowered->left->type,
+                                    lowered->right->type) ||
+                                !isNumericType(lowered->left->type)) {
                                 loweringError(
                                     "arithmetic operators require matching numeric operands");
                             }
@@ -404,7 +408,7 @@ namespace JAOT {
                         lowered->unaryOperator = expression.op;
                         lowered->operand = lowerExpression(*expression.operand);
                         if (expression.op == "!" &&
-                            lowered->operand->type.kind != Type::Boolean) {
+                            !isBooleanType(lowered->operand->type)) {
                             loweringError(
                                 "logical negation requires a boolean operand");
                         }
