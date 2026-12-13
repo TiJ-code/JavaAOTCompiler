@@ -1,0 +1,117 @@
+class PrimitiveBox {
+    char charValue;
+    byte byteValue;
+    short shortValue;
+    int intValue;
+    long longValue;
+    boolean booleanValue;
+
+    char[] chars;
+    byte[] bytes;
+    short[] shorts;
+    int[] ints;
+    long[] longs;
+    boolean[] booleans;
+}
+
+class PrimitiveMethods {
+    static char charIdentity(char value) {
+        return value;
+    }
+
+    static byte byteIdentity(byte value) {
+        return value;
+    }
+
+    static short shortIdentity(short value) {
+        return value;
+    }
+
+    static int intIdentity(int value) {
+        return value;
+    }
+
+    static long longWithLiteral(long value) {
+        return value + 2L;
+    }
+
+    static boolean booleanIdentity(boolean value) {
+        return value;
+    }
+
+    static char firstChar(char[] values) {
+        return values[0];
+    }
+
+    static byte firstByte(byte[] values) {
+        return values[0];
+    }
+
+    static short firstShort(short[] values) {
+        return values[0];
+    }
+
+    static int firstInt(int[] values) {
+        return values[0];
+    }
+
+    static long firstLong(long[] values) {
+        return values[0];
+    }
+
+    static boolean firstBoolean(boolean[] values) {
+        return values[0];
+    }
+
+    static int[] returnInts(int[] values) {
+        return values;
+    }
+}
+
+class Main {
+    static void main() {
+        PrimitiveBox box = new PrimitiveBox();
+
+        box.charValue = 'Z';
+        box.byteValue = 7b;
+        box.shortValue = 300s;
+        box.intValue = 40000;
+        box.longValue = 5000000000L;
+        box.booleanValue = true;
+
+        box.chars = new char[1];
+        box.bytes = new byte[1];
+        box.shorts = new short[1];
+        box.ints = new int[1];
+        box.longs = new long[1];
+        box.booleans = new boolean[1];
+
+        box.chars[0] = box.charValue;
+        box.bytes[0] = box.byteValue;
+        box.shorts[0] = box.shortValue;
+        box.ints[0] = box.intValue;
+        box.longs[0] = box.longValue;
+        box.booleans[0] = box.booleanValue;
+
+        int[] returnedInts = PrimitiveMethods.returnInts(box.ints);
+
+        printChar(PrimitiveMethods.charIdentity(
+            PrimitiveMethods.firstChar(box.chars)
+        ));
+        printByte(PrimitiveMethods.byteIdentity(
+            PrimitiveMethods.firstByte(box.bytes)
+        ));
+        printShort(PrimitiveMethods.shortIdentity(
+            PrimitiveMethods.firstShort(box.shorts)
+        ));
+        printInt(PrimitiveMethods.intIdentity(
+            PrimitiveMethods.firstInt(returnedInts)
+        ));
+        printLong(PrimitiveMethods.longWithLiteral(
+            PrimitiveMethods.firstLong(box.longs)
+        ));
+        printBool(PrimitiveMethods.booleanIdentity(
+            PrimitiveMethods.firstBoolean(box.booleans)
+        ));
+    }
+}
