@@ -1,5 +1,6 @@
 #include "jaot/optimizer.h"
 
+#include <limits>
 #include <queue>
 #include <unordered_set>
 
@@ -74,6 +75,34 @@ namespace JAOT {
                 return left <= right;
 
             return false;
+        }
+
+        bool canFoldArithmetic(
+            const std::int64_t left,
+            const std::int64_t right,
+            const std::string &operation
+        ) {
+            if (operation == "/" &&
+                (right == 0 ||
+                 (left == std::numeric_limits<std::int64_t>::min() &&
+                  right == -1))) {
+                return false;
+            }
+
+            if (operation == "+") {
+                std::int64_t result = 0;
+                return !__builtin_add_overflow(left, right, &result);
+            } else if (operation == "-") {
+                std::int64_t result = 0;
+                return !__builtin_sub_overflow(left, right, &result);
+            } else if (operation == "*") {
+                std::int64_t result = 0;
+                return !__builtin_mul_overflow(left, right, &result);
+            } else if (operation == "/") {
+                return true;
+            } else {
+                return false;
+            }
         }
 
         std::unique_ptr<IR::Expr> foldExpression(
@@ -176,7 +205,7 @@ namespace JAOT {
                 );
             }
 
-            if (operation == "/" && rightValue == 0) {
+            if (!canFoldArithmetic(leftValue, rightValue, operation)) {
                 return expression;
             }
 
