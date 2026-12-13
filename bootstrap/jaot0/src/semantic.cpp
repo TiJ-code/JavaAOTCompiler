@@ -689,26 +689,20 @@ namespace JAOT {
                             fields,
                             currentClass);
 
-                        if (isReferenceType(statement.declaredType)) {
-                            if (!isAssignable(
-                                initializerType,
-                                statement.declaredType)) {
-                                semanticError(
-                                    statement.expression->location,
-                                    "reference initializer must have type '" +
-                                    statement.declaredType.className +
-                                    "' or null (actual: " +
-                                    typeName(initializerType) + ")"
-                                );
-                            }
-                        } else if (!isAssignable(
+                        if (!isAssignable(
                             initializerType,
                             statement.declaredType)) {
                             semanticError(
                                 statement.expression->location,
-                                "variable initializer must have type " +
-                                typeName(statement.declaredType) +
-                                " (actual: " + typeName(initializerType) + ")"
+                                statement.declaredType.kind == Type::Reference
+                                    ? "reference initializer must have type '" +
+                                      statement.declaredType.className +
+                                      "' or null (actual: " +
+                                      typeName(initializerType) + ")"
+                                    : "variable initializer must have type " +
+                                      typeName(statement.declaredType) +
+                                      " (actual: " +
+                                      typeName(initializerType) + ")"
                             );
                         }
                     }
@@ -754,21 +748,17 @@ namespace JAOT {
                         const TypeRef targetType = checkExpression(
                             *statement.assignmentTarget, scopes,
                             flow.initialized, methods, fields, currentClass);
-                        if (targetType.kind == Type::Reference) {
-                            if (!isAssignable(valueType, targetType)) {
-                                semanticError(
-                                    statement.expression->location,
-                                    "reference assignment must match the field type or be null (expected: " +
-                                    typeName(targetType) + ", actual: " +
-                                    typeName(valueType) + ")"
-                                );
-                            }
-                        } else if (!isAssignable(valueType, targetType)) {
+                        if (!isAssignable(valueType, targetType)) {
                             semanticError(
                                 statement.expression->location,
-                                "assignment value must have type " +
-                                typeName(targetType) + ", actual: " +
-                                typeName(valueType) + ")");
+                                targetType.kind == Type::Reference
+                                    ? "reference assignment must match the field type or be null (expected: " +
+                                      typeName(targetType) + ", actual: " +
+                                      typeName(valueType) + ")"
+                                    : "assignment value must have type " +
+                                      typeName(targetType) + ", actual: " +
+                                      typeName(valueType) + ")"
+                            );
                         }
                         return flow;
                     }
@@ -780,21 +770,17 @@ namespace JAOT {
                             "unknown variable: " + statement.name);
                     }
 
-                    if (symbol->type.kind == Type::Reference) {
-                        if (!isAssignable(valueType, symbol->type)) {
-                            semanticError(
-                                statement.expression->location,
-                                "reference assignment must have type '" +
-                                symbol->type.className + "' or null (actual: " +
-                                typeName(valueType) + ")"
-                            );
-                        }
-                    } else if (!isAssignable(valueType, symbol->type)) {
+                    if (!isAssignable(valueType, symbol->type)) {
                         semanticError(
                             statement.expression->location,
-                            "assignment value must have type " +
-                            typeName(symbol->type) + ", actual: " +
-                            typeName(valueType) + ")"
+                            symbol->type.kind == Type::Reference
+                                ? "reference assignment must have type '" +
+                                  symbol->type.className +
+                                  "' or null (actual: " +
+                                  typeName(valueType) + ")"
+                                : "assignment value must have type " +
+                                  typeName(symbol->type) + ", actual: " +
+                                  typeName(valueType) + ")"
                         );
                     }
 
@@ -828,24 +814,21 @@ namespace JAOT {
                             methods,
                             fields,
                             currentClass);
-                        if (isReferenceType(method.returnType)) {
-                            if (!isAssignable(returnType, method.returnType)) {
-                                semanticError(
-                                    statement.expression->location,
-                                    "return expression must have type '" +
-                                    method.returnType.className +
-                                    "' or null (actual: " +
-                                    typeName(returnType) + ")"
-                                );
-                            }
-                        } else if (!isAssignable(
+                        if (!isAssignable(
                             returnType,
                             method.returnType)) {
                             semanticError(
                                 statement.expression->location,
-                                "return expression must have type " +
-                                typeName(method.returnType) + ", actual: " +
-                                typeName(returnType) + ")");
+                                method.returnType.kind == Type::Reference
+                                    ? "return expression must have type '" +
+                                      method.returnType.className +
+                                      "' or null (actual: " +
+                                      typeName(returnType) + ")"
+                                    : "return expression must have type " +
+                                      typeName(method.returnType) +
+                                      ", actual: " +
+                                      typeName(returnType) + ")"
+                            );
                         }
                     }
                     flow.fallsThrough = false;
