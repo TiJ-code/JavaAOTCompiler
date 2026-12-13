@@ -15,6 +15,7 @@ option(JAOT_WARNINGS_AS_ERRORS
 )
 
 add_executable(jaot0
+        bootstrap/jaot0/src/optimizer.cpp
         bootstrap/jaot0/src/ir_lowering.cpp
         bootstrap/jaot0/src/ir_validator.cpp
         bootstrap/jaot0/src/frame.cpp

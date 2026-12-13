@@ -12,6 +12,7 @@
 #include "jaot/ir_validator.h"
 #include "jaot/semantic.h"
 #include "jaot/diagnostics.h"
+#include "jaot/optimizer.h"
 
 namespace {
     void printHelp() {
@@ -117,16 +118,19 @@ int main(int argc, char **argv) {
         };
 
         JAOT::Lexer lexer(sourceFile);
-        const auto tokens = lexer.lex();
+        const std::vector<JAOT::Token> tokens = lexer.lex();
 
         JAOT::Parser parser(tokens, sourceFile);
-        const auto program = parser.parse();
+        const JAOT::Program program = parser.parse();
 
         JAOT::SematicAnalyzer sematicAnalyzer;
         sematicAnalyzer.analyze(program, sourceFile);
 
         JAOT::IrLowerer irLowerer;
-        const JAOT::IR::Program irProgram = irLowerer.lower(program, sourceFile);
+        JAOT::IR::Program irProgram = irLowerer.lower(program, sourceFile);
+
+        JAOT::Optimizer optimizer;
+        optimizer.optimize(irProgram);
 
         JAOT::IrValidator::validate(irProgram, sourceFile);
 
