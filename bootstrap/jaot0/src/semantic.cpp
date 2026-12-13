@@ -717,7 +717,7 @@ namespace JAOT {
                             statement.declaredType)) {
                             semanticError(
                                 statement.expression->location,
-                                statement.declaredType.kind == Type::Reference
+                                isReferenceType(statement.declaredType)
                                     ? "reference initializer must have type '" +
                                       statement.declaredType.className +
                                       "' or null (actual: " +
