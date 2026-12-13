@@ -144,4 +144,15 @@ namespace JAOT {
         machine_.call("jaot_array_element");
         return ValueLocation::referenceInRax();
     }
+
+    ValueLocation RuntimeEmitter::concatenateStrings(
+        const ValueLocation left,
+        const ValueLocation right
+    ) const {
+        machine_.prepareArgument(left, 0);
+        machine_.prepareArgument(right, 1);
+        machine_.call("jaot_string_concat");
+
+        return ValueLocation::referenceInRax();
+    }
 }

@@ -226,6 +226,23 @@ namespace JAOT {
             return ValueLocation::intInEax();
         }
 
+        if (expression.binaryOperator == "+" &&
+            expression.left->type.kind == Type::String &&
+            expression.right->type.kind == Type::String) {
+            const ValueLocation left = lower(*expression.left);
+            machine_.push(left);
+
+            const ValueLocation right = lower(*expression.right);
+            const ValueLocation savedRight = machine_.saveForLater(right);
+
+            const ValueLocation restoredLeft = machine_.pop(ValueKind::Reference64);
+
+            return runtime_.concatenateStrings(
+                restoredLeft,
+                savedRight
+            );
+        }
+
         const ValueLocation left = lower(*expression.left);
         machine_.push(left);
 

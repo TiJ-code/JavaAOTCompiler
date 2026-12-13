@@ -373,10 +373,16 @@ namespace JAOT {
                         lowered->left = lowerExpression(*expression.left);
                         lowered->right = lowerExpression(*expression.right);
 
+                        if (expression.op == "+" &&
+                            lowered->left->type.kind == Type::String &&
+                            lowered->right->type.kind == Type::String) {
+                            lowered->type = primitiveType(Type::String);
+                            return lowered;
+                        }
+
                         if (expression.op == "+" || expression.op == "-" ||
                             expression.op == "*" || expression.op == "/") {
-                            if (lowered->left->type.kind !=
-                                lowered->right->type.kind ||
+                            if (lowered->left->type.kind != lowered->right->type.kind ||
                                 (lowered->left->type.kind != Type::Int &&
                                  lowered->left->type.kind != Type::Byte &&
                                  lowered->left->type.kind != Type::Short &&
@@ -384,10 +390,6 @@ namespace JAOT {
                                 loweringError(
                                     "arithmetic operators require matching numeric operands");
                             }
-                        } else if (!isAssignable(lowered->left->type, lowered->right->type) &&
-                                   !isAssignable(lowered->right->type, lowered->left->type)) {
-                            loweringError(
-                                "comparison operands must have compatible types");
                         }
 
                         lowered->type =

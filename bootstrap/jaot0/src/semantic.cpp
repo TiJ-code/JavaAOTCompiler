@@ -310,6 +310,10 @@ namespace JAOT {
                         *expression.right, scopes, initialized, methods, fields,
                         currentClass);
 
+                    if (expression.op == "+" && left.kind == Type::String && right.kind == Type::String) {
+                        return primitiveType(Type::String);
+                    }
+
                     if (expression.op == "+" || expression.op == "-" ||
                         expression.op == "*" || expression.op == "/") {
                         if (left.kind != right.kind ||

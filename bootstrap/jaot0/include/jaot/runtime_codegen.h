@@ -42,6 +42,8 @@ namespace JAOT {
         [[nodiscard]] ValueLocation allocateArray(ValueLocation length, std::size_t elementSize) const;
         [[nodiscard]] ValueLocation arrayElement(ValueLocation array, ValueLocation index, std::size_t elementSize) const;
 
+        [[nodiscard]] ValueLocation concatenateStrings(ValueLocation left, ValueLocation right) const;
+
     private:
         Machine &machine_;
     };
