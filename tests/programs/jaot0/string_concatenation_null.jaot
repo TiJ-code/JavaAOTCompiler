@@ -1,0 +1,6 @@
+class Main {
+    static void main() {
+        String value = null;
+        printString(value + "text");
+    }
+}

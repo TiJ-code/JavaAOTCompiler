@@ -1,0 +1,11 @@
+class Main {
+    static void main() {
+        String empty = "";
+        String greeting = "Hello";
+        String result = greeting + ", " + "JAOT!";
+
+        printString(empty + empty);
+        printString(result);
+        printInt(("JAOT" + "0").length);
+    }
+}
