@@ -14,7 +14,7 @@ namespace JAOT {
             "%dil", "%sil", "%dl", "%cl", "%r8b", "%r9b"
         };
 
-        static constexpr std::array<const char *, 6> ArgumentRegisters16 = {
+        constexpr std::array<const char *, 6> ArgumentRegisters16 = {
             "%di", "%si", "%dx", "%cx", "%r8w", "%r9w"
         };
 
@@ -667,20 +667,6 @@ namespace JAOT {
 
         out_ << "    set" << condition << "  %al\n";
         out_ << "    movzbl %al, %eax\n";
-    }
-
-    void Machine::emitStringEquality(
-        const ValueLocation left,
-        const ValueLocation right,
-        const bool negate
-    ) const {
-        prepareArgument(left, 0);
-        prepareArgument(right, 1);
-        call("jaot_string_equals");
-
-        if (negate) {
-            out_ << "    xorl $1, %eax\n";
-        }
     }
 
     void Machine::emitDivision(const std::string_view methodName, const std::size_t labelId) const {
