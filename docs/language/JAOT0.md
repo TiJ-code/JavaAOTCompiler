@@ -664,6 +664,37 @@ implemented by the program. They are supplied by the native runtime.
 operand. `long` values are printed with
 `printLong(long value)`.
 
+## 14.1. Compiler Optimizations
+
+The compiler lowers a checked JAOT0 program to an intermediate representation
+before generating native code. A small optimization pass runs on this
+representation.
+
+Constant expressions may be evaluated during compilation. For example:
+
+```java
+return 2 + 3 * 4;
+```
+
+is reduced to a return of `14`. The compiler does not evaluate an expression
+when doing so could change a runtime failure into a compile-time result. In
+particular, division by zero remains a runtime failure. Arithmetic that would
+overflow the compiler's constant representation is also left for the generated
+program to evaluate.
+
+Constant conditions are used to simplify control flow. If the condition of an
+`if` statement is known, the unused branch is removed. A loop with a constant
+false condition has an unreachable body, which is removed as well.
+
+The compiler removes unreachable intermediate-representation blocks. It does
+not remove assignments just because their value is not read. Assignments may
+write fields or arrays, perform null or bounds checks, allocate objects, or
+call methods, so these operations remain observable.
+
+Equal string literals share one read-only string object in the generated
+program. String concatenation is not folded into a literal because it creates
+a new runtime string and may allocate memory.
+
 ## 15. Return Statements
 
 A non-`void` method returns a value of its declared type:
