@@ -138,4 +138,40 @@ int jaot_string_equals(
     return left->length == right->length &&
         std::memcmp(left->data, right->data, left->length) == 0;
 }
+
+JaotString *jaot_string_concat(
+    const JaotString *left,
+    const JaotString *right
+) {
+    if (left == nullptr || right == nullptr) {
+        jaot_null_dereference();
+    }
+
+    if (left->length > std::numeric_limits<std::size_t>::max() - right->length) {
+        jaot_allocation_failure();
+    }
+
+    const std::size_t length = left->length + right->length;
+
+    auto *result = static_cast<JaotString *>(
+        jaot_allocate(sizeof(JaotString))
+    );
+
+    char *data = static_cast<char *>(
+        jaot_allocate(length == 0 ? 1 : length)
+    );
+
+    if (left->length != 0) {
+        std::memcpy(data, left->data, left->length);
+    }
+
+    if (right->length != 0) {
+        std::memcpy(data + left->length, right->data, right->length);
+    }
+
+    result->length = length;
+    result->data = data;
+
+    return result;
+}
 }

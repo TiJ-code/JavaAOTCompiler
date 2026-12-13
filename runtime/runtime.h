@@ -34,6 +34,11 @@ int jaot_string_equals(
     const JaotString *right
 );
 
+JaotString *jaot_string_concat(
+    const JaotString *left,
+    const JaotString *right
+);
+
 #ifdef __cplusplus
 }
 #endif
