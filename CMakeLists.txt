@@ -32,7 +32,15 @@ target_sources(jaot0
         bootstrap/jaot0/src/codegen.cpp
         bootstrap/jaot0/src/machine.cpp
         bootstrap/jaot0/src/runtime_codegen.cpp
-        bootstrap/jaot0/src/semantic.cpp
+        bootstrap/jaot0/src/semantic/semantic_context.cpp
+        bootstrap/jaot0/src/semantic/declaration_collector.cpp
+        bootstrap/jaot0/src/semantic/flow_analyzer.cpp
+        bootstrap/jaot0/src/semantic/semantic_analyzer.cpp
+        bootstrap/jaot0/src/semantic/type_checker.cpp
+        bootstrap/jaot0/src/semantic/type_checker_values.cpp
+        bootstrap/jaot0/src/semantic/type_checker_access.cpp
+        bootstrap/jaot0/src/semantic/type_checker_operators.cpp
+        bootstrap/jaot0/src/semantic/type_checker_calls.cpp
         bootstrap/jaot0/src/diagnostics.cpp
 )
 
