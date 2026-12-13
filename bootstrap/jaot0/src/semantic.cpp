@@ -59,6 +59,17 @@ namespace JAOT {
             return found == methods.end() ? nullptr : &found->second;
         }
 
+        std::string methodDisplayName(
+            const std::string &currentClass,
+            const Expr &expression
+        ) {
+            const std::string &owner =
+                expression.calleeClass.empty()
+                    ? currentClass
+                    : expression.calleeClass;
+            return owner + "." + expression.callee;
+        }
+
         [[noreturn]] void semanticError(
             const SourceLocation location,
             const std::string &message
@@ -235,10 +246,19 @@ namespace JAOT {
                         return primitiveType(Type::Int);
                     }
 
+                    if (isNullType(receiverType)) {
+                        semanticError(
+                            expression.location,
+                            "field access requires a non-null class reference"
+                        );
+                    }
+
                     if (!isClassReferenceType(receiverType)) {
                         semanticError(
                             expression.location,
-                            "field access requires a reference receiver"
+                            std::string("field access requires a reference receiver; ") +
+                            "class reference required (actual: " +
+                            typeName(receiverType) + ")"
                         );
                     }
 
@@ -578,23 +598,25 @@ namespace JAOT {
 
                     const MethodSignature *callee =
                             findMethod(methods, currentClass, expression);
+                    const std::string methodName =
+                        methodDisplayName(currentClass, expression);
                     if (callee == nullptr) {
                         semanticError(
                             expression.location,
-                            "unknown function: " +
-                            (expression.calleeClass.empty()
-                                 ? expression.callee
-                                 : expression.calleeClass + "." +
-                                   expression.callee));
+                            "unknown function: " + methodName +
+                            " (unknown method)"
+                        );
                     }
 
                     if (expression.arguments.size() !=
                         callee->parameterTypes.size()) {
                         semanticError(
                             expression.location,
-                            "function " + expression.callee + " expects " +
+                            "method " + methodName + " expects " +
                             std::to_string(callee->parameterTypes.size()) +
-                            " arguments");
+                            " arguments, got " +
+                            std::to_string(expression.arguments.size())
+                        );
                     }
 
                     for (std::size_t i = 0; i < expression.arguments.size(); ++i) {
@@ -610,7 +632,8 @@ namespace JAOT {
                             semanticError(
                                 expression.arguments[i]->location,
                                 "argument " + std::to_string(i) +
-                                " type does not match parameter (expected: " +
+                                " type does not match parameter for method " +
+                                methodName + " (expected: " +
                                 typeName(parameter) + ", actual: " +
                                 typeName(argumentType) + ")");
                         }
